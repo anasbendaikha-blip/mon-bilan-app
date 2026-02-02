@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mon Bilan Prévention - Outil Professionnel</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @media print {
+      @page {
+        size: A4;
+        margin: 1.5cm;
+      }
+      body {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        font-size: 11pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .ppp-document {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+      }
+      .ppp-section {
+        page-break-inside: avoid;
+        margin-bottom: 0.5cm;
+      }
+      .page-break {
+        page-break-after: always;
+      }
+    }
+    .print-only {
+      display: none;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      height: 8px;
+      border-radius: 4px;
+      background: #e5e7eb;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #3b82f6;
+      cursor: pointer;
+    }
+    .checkbox-custom {
+      width: 18px;
+      height: 18px;
+      border: 2px solid #6b7280;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .checkbox-custom.checked {
+      background: #3b82f6;
+      border-color: #3b82f6;
+      color: white;
+    }
+  </style>
+</head>
+<body class="bg-gray-100">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // ============================================
+    // CONFIGURATION ET DONNÉES
+    // ============================================
+    
+    const TRANCHES_AGE = {
+      '18-25': {
+        label: '18-25 ans',
+        gradient: 'from-emerald-500 to-emerald-600',
+        bgLight: 'bg-emerald-50',
+        borderColor: 'border-emerald-500',
+        textColor: 'text-emerald-600',
+        focusPrioritaires: ['Addictions (tabac, alcool, cannabis)', 'Santé mentale', 'Santé sexuelle', 'Vaccinations HPV/méningocoque'],
+        testsObligatoires: ['pa', 'poids_taille'],
+        testsConditionnels: { 'fumeur': 'fagerstrom' },
+        depistagesRecommandes: [
+          'Dépistage VIH/IST (si pratiques à risque)',
+          'Dépistage chlamydia (femmes 15-25 ans)',
+          'Frottis cervico-utérin (dès 25 ans)',
+          'Vaccination HPV (rattrapage jusqu\'à 26 ans)'
+        ]
+      },
+      '45-50': {
+        label: '45-50 ans',
+        gradient: 'from-blue-500 to-blue-600',
+        bgLight: 'bg-blue-50',
+        borderColor: 'border-blue-500',
+        textColor: 'text-blue-600',
+        focusPrioritaires: ['Dépistages cancers', 'Risques cardiovasculaires', 'Activité physique', 'Addictions'],
+        testsObligatoires: ['pa', 'poids_taille'],
+        testsConditionnels: { 'fumeur': 'fagerstrom', 'diabete': 'glycemie' },
+        depistagesRecommandes: [
+          'Mammographie (femmes 50-74 ans, tous les 2 ans)',
+          'Test de dépistage cancer colorectal (dès 50 ans)',
+          'Frottis cervico-utérin (tous les 3 ans)',
+          'Bilan lipidique et glycémie à jeun'
+        ]
+      },
+      '60-65': {
+        label: '60-65 ans',
+        gradient: 'from-purple-500 to-purple-600',
+        bgLight: 'bg-purple-50',
+        borderColor: 'border-purple-500',
+        textColor: 'text-purple-600',
+        focusPrioritaires: ['Maladies chroniques', 'Dépistages cancers', 'Prévention chutes', 'Troubles sensoriels'],
+        testsObligatoires: ['pa', 'poids_taille'],
+        testsConditionnels: { 'fumeur': 'fagerstrom', 'probleme_vue': 'amsler', 'probleme_audition': 'voix_chuchotee', 'chute_recente': 'cinq_levers' },
+        depistagesRecommandes: [
+          'Mammographie (femmes, tous les 2 ans jusqu\'à 74 ans)',
+          'Test de dépistage cancer colorectal (tous les 2 ans)',
+          'Vaccination grippe annuelle',
+          'Vaccination zona (65-74 ans)',
+          'Contrôle vue et audition'
+        ]
+      },
+      '70-75': {
+        label: '70-75 ans',
+        gradient: 'from-amber-500 to-amber-600',
+        bgLight: 'bg-amber-50',
+        borderColor: 'border-amber-500',
+        textColor: 'text-amber-600',
+        focusPrioritaires: ['Fragilité (ICOPE)', 'Polymédication', 'Prévention chutes', 'Isolement social', 'Cognition'],
+        testsObligatoires: ['pa', 'poids_taille', 'trois_mots'],
+        testsConditionnels: { 'fumeur': 'fagerstrom', 'probleme_vue': 'amsler', 'probleme_audition': 'voix_chuchotee', 'chute_recente': 'cinq_levers', 'difficulte_marche': 'cinq_levers' },
+        depistagesRecommandes: [
+          'Test de dépistage cancer colorectal (jusqu\'à 74 ans)',
+          'Vaccination grippe annuelle',
+          'Vaccination Covid-19',
+          'Évaluation ICOPE (fragilité)',
+          'Bilan nutritionnel'
+        ]
+      }
+    };
+
+    const QUESTIONS_FLASH = [
+      { id: 'fumeur', question: 'Fumez-vous actuellement ?', icon: '🚬', category: 'tabac' },
+      { id: 'alcool_quotidien', question: "Buvez-vous de l'alcool tous les jours ou presque ?", icon: '🍷', category: 'alcool' },
+      { id: 'sedentaire', question: "Faites-vous moins de 30 min d'activité physique par jour ?", icon: '🏃', category: 'activite' },
+      { id: 'alimentation', question: 'Mangez-vous des fruits/légumes tous les jours ?', icon: '🥗', category: 'alimentation', inverse: true },
+      { id: 'sommeil', question: 'Avez-vous des problèmes de sommeil ?', icon: '😴', category: 'sommeil' },
+      { id: 'moral', question: 'Vous sentez-vous souvent triste ou anxieux ?', icon: '🧠', category: 'mental' },
+      { id: 'douleurs', question: 'Avez-vous des douleurs chroniques non traitées ?', icon: '💊', category: 'sante' },
+      { id: 'polymedication', question: 'Prenez-vous plus de 5 médicaments par jour ?', icon: '💉', category: 'medicaments' },
+      { id: 'chute_recente', question: 'Êtes-vous tombé(e) dans les 12 derniers mois ?', icon: '🚶', category: 'chutes', ageMin: 60 },
+      { id: 'probleme_memoire', question: "Votre entourage s'inquiète-t-il de votre mémoire ?", icon: '🧠', category: 'cognition', ageMin: 65 },
+      { id: 'probleme_vue', question: 'Avez-vous des problèmes de vue non corrigés ?', icon: '👁️', category: 'sensoriel', ageMin: 55 },
+      { id: 'probleme_audition', question: 'Avez-vous des difficultés à entendre ?', icon: '👂', category: 'sensoriel', ageMin: 55 },
+      { id: 'difficulte_marche', question: "Avez-vous des difficultés à marcher ou garder l'équilibre ?", icon: '🦶', category: 'chutes', ageMin: 60 },
+      { id: 'isolement', question: 'Vous sentez-vous souvent seul(e) ou isolé(e) ?', icon: '🏠', category: 'social' },
+      { id: 'atcd_famille', question: 'Y a-t-il des maladies graves dans votre famille proche ?', icon: '❤️', category: 'antecedents' },
+    ];
+
+    const TESTS_CLINIQUES = {
+      pa: { label: 'Pression artérielle', duree: '3 min', icon: '❤️', obligatoire: true, description: '2 mesures, bras le plus haut' },
+      poids_taille: { label: 'Poids / Taille / IMC', duree: '1 min', icon: '👤', obligatoire: true, description: 'Calcul IMC automatique' },
+      fagerstrom: { label: 'Test Fagerström', duree: '1 min', icon: '🚬', obligatoire: false, description: 'Dépendance tabac' },
+      trois_mots: { label: 'Test des 3 mots', duree: '1 min', icon: '🧠', obligatoire: false, description: 'Mémoire' },
+      cinq_levers: { label: '5 levers de chaise', duree: '1 min', icon: '🦶', obligatoire: false, description: 'Mobilité' },
+      voix_chuchotee: { label: 'Test voix chuchotée', duree: '30 sec', icon: '👂', obligatoire: false, description: 'Audition' },
+      amsler: { label: "Grille d'Amsler", duree: '30 sec', icon: '👁️', obligatoire: false, description: 'DMLA' },
+    };
+
+    const RESSOURCES_DETAILLEES = {
+      tabac: {
+        numeros: [
+          { nom: 'Tabac Info Service', tel: '3989', description: 'Gratuit, 7j/7' }
+        ],
+        sites: ['tabac-info-service.fr', 'mois-sans-tabac.fr'],
+        apps: ['Tabac Info Service (iOS/Android)', 'Kwit'],
+        professionnels: ['Tabacologue', 'Médecin traitant (substituts nicotiniques)']
+      },
+      alcool: {
+        numeros: [
+          { nom: 'Alcool Info Service', tel: '0 980 980 930', description: '7j/7 8h-2h' }
+        ],
+        sites: ['alcool-info-service.fr'],
+        apps: ['Oz Ensemble', 'Try Dry'],
+        professionnels: ['CSAPA', 'Addictologue', 'Médecin traitant']
+      },
+      activite: {
+        numeros: [],
+        sites: ['sports.gouv.fr (Maisons Sport-Santé)', 'mangerbouger.fr'],
+        apps: ['Mon Coach Activité Physique'],
+        professionnels: ['Maison Sport-Santé', 'Kinésithérapeute', 'Éducateur APA']
+      },
+      alimentation: {
+        numeros: [],
+        sites: ['mangerbouger.fr', 'lafabriqueamenus.fr'],
+        apps: ['Yuka', 'La Fabrique à Menus'],
+        professionnels: ['Diététicien(ne) nutritionniste']
+      },
+      mental: {
+        numeros: [
+          { nom: 'Fil Santé Jeunes', tel: '0 800 235 236', description: '9h-23h (12-25 ans)' },
+          { nom: 'SOS Amitié', tel: '09 72 39 40 50', description: '24h/24' },
+          { nom: 'Numéro national prévention suicide', tel: '3114', description: '24h/24' }
+        ],
+        sites: ['psycom.org', 'monsoutienpsy.ameli.fr'],
+        apps: ['Petit BamBou (méditation)'],
+        professionnels: ['Psychologue (MonPsy)', 'Médecin traitant', 'CMP']
+      },
+      chutes: {
+        numeros: [],
+        sites: ['pour-les-personnes-agees.gouv.fr'],
+        apps: [],
+        professionnels: ['Kinésithérapeute', 'Ergothérapeute', 'Médecin traitant']
+      },
+      social: {
+        numeros: [
+          { nom: 'Solitud\'écoute', tel: '0 800 47 47 88', description: 'Gratuit, 15h-20h' }
+        ],
+        sites: ['monalisa-asso.fr'],
+        apps: [],
+        professionnels: ['Assistante sociale', 'CCAS', 'Associations locales']
+      }
+    };
+
+    const DRAPEAUX_ROUGES = [
+      { condition: 'PA ≥ 180/110 mmHg', action: '🚨 Urgences', critical: true },
+      { condition: 'Douleur thoracique', action: '🚨 SAMU 15', critical: true },
+      { condition: 'Symptômes AVC', action: '🚨 SAMU 15', critical: true },
+      { condition: 'Idées suicidaires', action: '🚨 Orientation psy urgente', critical: true },
+    ];
+
+    const PHRASES_TYPES = {
+      ouverture: "Bonjour ! Nous allons prendre 15 minutes pour faire le point sur votre santé et définir ensemble 1 ou 2 actions concrètes.",
+      priorisation: "J'ai identifié quelques points. Lequel vous semble prioritaire ?",
+      motivation: "Sur une échelle de 0 à 10, quelle est votre motivation à changer cela ?",
+      freins: "Qu'est-ce qui vous empêcherait d'y arriver ?",
+      valorisation: "C'est très bien d'en avoir conscience. Être ici montre votre engagement.",
+      cloture: "Voici votre plan personnalisé. Je transmets une copie à votre médecin.",
+    };
+
+    // ============================================
+    // UTILITAIRES
+    // ============================================
+    
+    const calculerAge = (dateNaissance) => {
+      if (!dateNaissance) return null;
+      const today = new Date();
+      const birth = new Date(dateNaissance);
+      let age = today.getFullYear() - birth.getFullYear();
+      const m = today.getMonth() - birth.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
+        age--;
+      }
+      return age;
+    };
+
+    const formatDate = (date) => {
+      if (!date) return '';
+      const d = new Date(date);
+      return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    };
+
+    const formatDateLong = (date) => {
+      if (!date) return '';
+      const d = new Date(date);
+      return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    };
+
+    // ============================================
+    // COMPOSANT TIMER
+    // ============================================
+    const Timer = ({ isRunning, seconds, onToggle, onReset }) => {
+      const minutes = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      const progress = Math.min((seconds / 900) * 100, 100);
+      
+      const getTimerColor = () => {
+        if (seconds >= 720) return 'text-red-500';
+        if (seconds >= 420) return 'text-orange-500';
+        return 'text-emerald-500';
+      };
+      
+      const getProgressColor = () => {
+        if (seconds >= 720) return 'bg-red-500';
+        if (seconds >= 420) return 'bg-orange-500';
+        return 'bg-emerald-500';
+      };
+      
+      const getPhaseInfo = () => {
+        if (seconds < 300) return { phase: 1, label: 'Repérage' };
+        if (seconds < 780) return { phase: 2, label: 'Priorisation' };
+        return { phase: 3, label: 'PPP' };
+      };
+      
+      const phaseInfo = getPhaseInfo();
+      
+      return (
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <span className="text-xl">⏱️</span>
+              <span className={`text-2xl font-mono font-bold ${getTimerColor()}`}>
+                {String(minutes).padStart(2, '0')}:{String(secs).padStart(2, '0')}
+              </span>
+              <span className="text-gray-400 text-sm">/ 15:00</span>
+            </div>
+            <div className="flex gap-2">
+              <button onClick={onToggle} className={`p-2 rounded-lg ${isRunning ? 'bg-orange-100' : 'bg-emerald-100'}`}>
+                {isRunning ? '⏸️' : '▶️'}
+              </button>
+              <button onClick={onReset} className="p-2 rounded-lg bg-gray-100">🔄</button>
+            </div>
+          </div>
+          <div className="h-2 bg-gray-100 rounded-full overflow-hidden mb-2">
+            <div className={`h-full transition-all ${getProgressColor()}`} style={{ width: `${progress}%` }} />
+          </div>
+          <div className="flex items-center justify-between text-sm">
+            <span className={`px-2 py-1 rounded-full font-medium ${
+              phaseInfo.phase === 1 ? 'bg-blue-100 text-blue-700' :
+              phaseInfo.phase === 2 ? 'bg-purple-100 text-purple-700' :
+              'bg-emerald-100 text-emerald-700'
+            }`}>Phase {phaseInfo.phase}</span>
+            <span className="text-gray-500">{phaseInfo.label}</span>
+          </div>
+        </div>
+      );
+    };
+
+    // ============================================
+    // ÉCRAN ACCUEIL
+    // ============================================
+    const EcranAccueil = ({ onSelectTranche }) => (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 flex items-center justify-center p-6">
+        <div className="max-w-2xl w-full">
+          <div className="text-center mb-10">
+            <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl mb-6 shadow-lg">
+              <span className="text-4xl">🏥</span>
+            </div>
+            <h1 className="text-3xl font-bold text-gray-800 mb-2">Mon Bilan Prévention</h1>
+            <p className="text-gray-500 text-lg">Outil d'aide à la consultation • 15 minutes</p>
+          </div>
+          
+          <div className="bg-white rounded-2xl shadow-xl p-8">
+            <h2 className="text-lg font-semibold text-gray-700 mb-6 text-center">Sélectionnez la tranche d'âge du patient</h2>
+            <div className="grid grid-cols-2 gap-4">
+              {Object.entries(TRANCHES_AGE).map(([key, data]) => (
+                <button
+                  key={key}
+                  onClick={() => onSelectTranche(key)}
+                  className={`p-6 rounded-xl bg-gradient-to-br ${data.gradient} text-white font-bold text-xl hover:scale-105 transition-all shadow-lg`}
+                >
+                  {data.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          
+          <div className="mt-6 bg-amber-50 border border-amber-200 rounded-xl p-4">
+            <div className="flex items-start gap-3">
+              <span className="text-xl">⏱️</span>
+              <div>
+                <p className="font-medium text-amber-800">Objectif : 15 minutes</p>
+                <p className="text-sm text-amber-700">Phase 1 (5 min) → Phase 2 (7 min) → Phase 3 (3 min)</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+
+    // ============================================
+    // ÉCRAN INFORMATIONS PATIENT
+    // ============================================
+    const EcranInfoPatient = ({ tranche, onComplete, onBack }) => {
+      const data = TRANCHES_AGE[tranche];
+      const [patient, setPatient] = useState({
+        nom: '', prenom: '', dateNaissance: '', sexe: '',
+        adresse: '', telephone: '', email: '',
+        medecinNom: '', medecinTel: '', medecinEmail: '',
+        numeroSecu: ''
+      });
+      const [errors, setErrors] = useState({});
+
+      const handleChange = (field, value) => {
+        setPatient({ ...patient, [field]: value });
+        if (errors[field]) setErrors({ ...errors, [field]: null });
+      };
+
+      const validate = () => {
+        const newErrors = {};
+        if (!patient.nom.trim()) newErrors.nom = 'Requis';
+        if (!patient.prenom.trim()) newErrors.prenom = 'Requis';
+        if (!patient.dateNaissance) newErrors.dateNaissance = 'Requis';
+        if (!patient.sexe) newErrors.sexe = 'Requis';
+        setErrors(newErrors);
+        return Object.keys(newErrors).length === 0;
+      };
+
+      const handleSubmit = () => {
+        if (validate()) {
+          onComplete(patient);
+        }
+      };
+
+      const age = calculerAge(patient.dateNaissance);
+
+      return (
+        <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 py-8 px-4">
+          <div className="max-w-2xl mx-auto">
+            <button onClick={onBack} className="flex items-center gap-2 text-gray-500 hover:text-gray-700 mb-6">
+              ← Retour
+            </button>
+
+            <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
+              <div className={`bg-gradient-to-r ${data.gradient} p-6`}>
+                <h1 className="text-xl font-bold text-white">Informations du patient</h1>
+                <p className="text-white/80">Tranche d'âge : {data.label}</p>
+              </div>
+
+              <div className="p-6 space-y-6">
+                {/* Identité */}
+                <div>
+                  <h3 className="font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                    👤 Identité <span className="text-red-500 text-sm">* obligatoire</span>
+                  </h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-600 mb-1">Nom *</label>
+                      <input
+                        type="text"
+                        value={patient.nom}
+                        onChange={(e) => handleChange('nom', e.target.value.toUpperCase())}
+                        className={`w-full px-4 py-2 border rounded-lg ${errors.nom ? 'border-red-500' : 'border-gray-200'}`}
+                        placeholder="DUPONT"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-600 mb-1">Prénom *</label>
+                      <input
+                        type="text"
+                        value={patient.prenom}
+                        onChange={(e) => handleChange('prenom', e.target.value)}
+                        className={`w-full px-4 py-2 border rounded-lg ${errors.prenom ? 'border-red-500' : 'border-gray-200'}`}
+                        placeholder="Marie"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-600 mb-1">Date de naissance *</label>
+                      <input
+                        type="date"
+                        value={patient.dateNaissance}
+                        onChange={(e) => handleChange('dateNaissance', e.target.value)}
+                        className={`w-full px-4 py-2 border rounded-lg ${errors.dateNaissance ? 'border-red-500' : 'border-gray-200'}`}
+                      />
+                      {age && <p className="text-sm text-gray-500 mt-1">{age} ans</p>}
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-600 mb-1">Sexe *</label>
+                      <select
+                        value={patient.sexe}
+                        onChange={(e) => handleChange('sexe', e.target.value)}
+                        className={`w-full px-4 py-2 border rounded-lg ${errors.sexe ? 'border-red-500' : 'border-gray-200'}`}
+                      >
+                        <option value="">Sélectionner</option>
+                        <option value="F">Femme</option>
+                        <option value="H">Homme</option>
+                        <option value="A">Autre</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Coordonnées */}
+                <div>
+                  <h3 className="font-semibold text-gray-700 mb-4">📍 Coordonnées</h3>
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-600 mb-1">Adresse</label>
+                      <input
+                        type="text"
+                        value={patient.adresse}
+                        onChange={(e) => handleChange('adresse', e.target.value)}
+                        className="w-full px-4 py-2 border border-gray-200 rounded-lg"
+                        placeholder="10 rue de la Santé, 67000 Strasbourg"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium text-gray-600 mb-1">Téléphone</label>
+                        <input
+                          type="tel"
+                          value={patient.telephone}
+                          onChange={(e) => handleChange('telephone', e.target.value)}
+                          className="w-full px-4 py-2 border border-gray-200 rounded-lg"
+                          placeholder="06 12 34 56 78"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-600 mb-1">Email</label>
+                        <input
+                          type="email"
+                          value={patient.email}
+                          onChange={(e) => handleChange('email', e.target.value)}
+                          className="w-full px-4 py-2 border border-gray-200 rounded-lg"
+                          placeholder="marie.dupont@email.fr"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Médecin traitant */}
+                <div>
+                  <h3 className="font-semibold text-gray-700 mb-4">👨‍⚕️ Médecin traitant</h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="col-span-2 sm:col-span-1">
+                      <label className="block text-sm font-medium text-gray-600 mb-1">Nom du médecin</label>
+                      <input
+                        type="text"
+                        value={patient.medecinNom}
+                        onChange={(e) => handleChange('medecinNom', e.target.value)}
+                        className="w-full px-4 py-2 border border-gray-200 rounded-lg"
+                        placeholder="Dr Martin"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-600 mb-1">Téléphone</label>
+                      <input
+                        type="tel"
+                        value={patient.medecinTel}
+                        onChange={(e) => handleChange('medecinTel', e.target.value)}
+                        className="w-full px-4 py-2 border border-gray-200 rounded-lg"
+                        placeholder="03 88 XX XX XX"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Numéro sécu (optionnel) */}
+                <div>
+                  <h3 className="font-semibold text-gray-700 mb-4">🏥 Sécurité sociale (optionnel)</h3>
+                  <input
+                    type="text"
+                    value={patient.numeroSecu}
+                    onChange={(e) => handleChange('numeroSecu', e.target.value)}
+                    className="w-full px-4 py-2 border border-gray-200 rounded-lg"
+                    placeholder="1 XX XX XX XXX XXX XX"
+                    maxLength={21}
+                  />
+                </div>
+
+                {/* Bouton continuer */}
+                <button
+                  onClick={handleSubmit}
+                  className={`w-full py-4 bg-gradient-to-r ${data.gradient} text-white rounded-xl font-bold text-lg hover:opacity-90 transition-all`}
+                >
+                  Continuer →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    // ============================================
+    // ÉCRAN CHOIX MODE
+    // ============================================
+    const EcranChoixMode = ({ tranche, onSelectMode, onBack }) => {
+      const data = TRANCHES_AGE[tranche];
+      
+      return (
+        <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 flex items-center justify-center p-6">
+          <div className="max-w-xl w-full">
+            <button onClick={onBack} className="flex items-center gap-2 text-gray-500 hover:text-gray-700 mb-6">
+              ← Retour
+            </button>
+            
+            <div className="bg-white rounded-2xl shadow-xl p-8">
+              <div className="text-center mb-8">
+                <span className={`inline-block px-4 py-2 rounded-full bg-gradient-to-r ${data.gradient} text-white font-bold mb-4`}>
+                  {data.label}
+                </span>
+                <h2 className="text-xl font-bold text-gray-800">Le patient a-t-il rempli l'autoquestionnaire ?</h2>
+              </div>
+              
+              <div className="space-y-4">
+                <button
+                  onClick={() => onSelectMode('complet')}
+                  className="w-full p-6 rounded-xl border-2 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 transition-all text-left"
+                >
+                  <div className="flex items-center gap-3 mb-2">
+                    <span className="text-2xl">✅</span>
+                    <span className="font-bold text-emerald-800 text-lg">Oui, c'est complété</span>
+                  </div>
+                  <p className="text-emerald-700 text-sm ml-9">Accès direct à la consultation</p>
+                </button>
+                
+                <button
+                  onClick={() => onSelectMode('flash')}
+                  className="w-full p-6 rounded-xl border-2 border-orange-200 bg-orange-50 hover:bg-orange-100 transition-all text-left"
+                >
+                  <div className="flex items-center gap-3 mb-2">
+                    <span className="text-2xl">⚡</span>
+                    <span className="font-bold text-orange-800 text-lg">Non → Questionnaire Flash</span>
+                  </div>
+                  <p className="text-orange-700 text-sm ml-9">12-15 questions rapides en 3 minutes</p>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    // ============================================
+    // QUESTIONNAIRE FLASH
+    // ============================================
+    const QuestionnaireFlash = ({ tranche, onComplete, onBack }) => {
+      const [currentIndex, setCurrentIndex] = useState(0);
+      const [responses, setResponses] = useState({});
+      
+      const ageMin = parseInt(tranche.split('-')[0]);
+      const questions = QUESTIONS_FLASH.filter(q => !q.ageMin || ageMin >= q.ageMin);
+      const currentQuestion = questions[currentIndex];
+      const progress = (currentIndex / questions.length) * 100;
+      
+      const handleResponse = (value) => {
+        const newResponses = { ...responses, [currentQuestion.id]: value };
+        setResponses(newResponses);
+        
+        if (currentIndex < questions.length - 1) {
+          setTimeout(() => setCurrentIndex(currentIndex + 1), 150);
+        } else {
+          setTimeout(() => onComplete(newResponses), 200);
+        }
+      };
+      
+      if (!currentQuestion) return null;
+      
+      return (
+        <div className="min-h-screen bg-gradient-to-br from-slate-800 to-slate-900 flex flex-col">
+          <div className="p-4 flex items-center justify-between">
+            <button onClick={onBack} className="text-white/60 hover:text-white">← Annuler</button>
+            <span className="text-white/60">{currentIndex + 1} / {questions.length}</span>
+          </div>
+          
+          <div className="px-4">
+            <div className="h-1 bg-white/20 rounded-full overflow-hidden">
+              <div className="h-full bg-emerald-400 transition-all" style={{ width: `${progress}%` }} />
+            </div>
+          </div>
+          
+          <div className="flex-1 flex flex-col items-center justify-center p-8">
+            <span className="text-6xl mb-8">{currentQuestion.icon}</span>
+            <h2 className="text-2xl font-bold text-white text-center mb-12 max-w-md">
+              {currentQuestion.question}
+            </h2>
+            
+            <div className="flex gap-6">
+              <button
+                onClick={() => handleResponse(false)}
+                className="w-24 h-24 rounded-full bg-white/10 hover:bg-red-500/80 border-2 border-white/20 hover:border-red-400 transition-all flex flex-col items-center justify-center text-white"
+              >
+                <span className="text-3xl">✕</span>
+                <span className="text-sm">Non</span>
+              </button>
+              
+              <button
+                onClick={() => handleResponse(null)}
+                className="w-20 h-20 rounded-full bg-white/10 hover:bg-gray-500/80 border-2 border-white/20 transition-all flex flex-col items-center justify-center text-white self-end"
+              >
+                <span className="text-xl">—</span>
+                <span className="text-xs">NSP</span>
+              </button>
+              
+              <button
+                onClick={() => handleResponse(true)}
+                className="w-24 h-24 rounded-full bg-white/10 hover:bg-emerald-500/80 border-2 border-white/20 hover:border-emerald-400 transition-all flex flex-col items-center justify-center text-white"
+              >
+                <span className="text-3xl">✓</span>
+                <span className="text-sm">Oui</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    // ============================================
+    // ÉCRAN CONSULTATION
+    // ============================================
+    const EcranConsultation = ({ tranche, patientInfo, questionnaire, onFinish, onBack }) => {
+      const [timerRunning, setTimerRunning] = useState(false);
+      const [timerSeconds, setTimerSeconds] = useState(0);
+      const [currentPhase, setCurrentPhase] = useState(1);
+      const [mesures, setMesures] = useState({ pa_sys: '', pa_dia: '', poids: '', taille: '' });
+      const [testsRealises, setTestsRealises] = useState({});
+      const [alertes, setAlertes] = useState([]);
+      const [priorites, setPriorites] = useState([]);
+      const [motivationScore, setMotivationScore] = useState(5);
+      const [ppp, setPpp] = useState({
+        objectif1: '', objectif2: '',
+        actions: [
+          { action: '', quand: '', comment: '' },
+          { action: '', quand: '', comment: '' },
+          { action: '', quand: '', comment: '' }
+        ],
+        freins: '', suivi: ''
+      });
+      const [showPhrases, setShowPhrases] = useState(false);
+      
+      const data = TRANCHES_AGE[tranche];
+      
+      useEffect(() => {
+        let interval;
+        if (timerRunning) interval = setInterval(() => setTimerSeconds(s => s + 1), 1000);
+        return () => clearInterval(interval);
+      }, [timerRunning]);
+      
+      useEffect(() => {
+        if (questionnaire) {
+          const newAlertes = [];
+          if (questionnaire.fumeur) newAlertes.push({ type: 'tabac', label: 'Tabagisme actif' });
+          if (questionnaire.alcool_quotidien) newAlertes.push({ type: 'alcool', label: 'Alcool quotidien' });
+          if (questionnaire.sedentaire) newAlertes.push({ type: 'activite', label: 'Sédentarité' });
+          if (questionnaire.moral) newAlertes.push({ type: 'mental', label: 'Anxiété / Tristesse' });
+          if (questionnaire.sommeil) newAlertes.push({ type: 'sommeil', label: 'Troubles sommeil' });
+          if (questionnaire.polymedication) newAlertes.push({ type: 'medicaments', label: 'Polymédication' });
+          if (questionnaire.chute_recente) newAlertes.push({ type: 'chutes', label: 'Chute récente' });
+          if (questionnaire.probleme_memoire) newAlertes.push({ type: 'cognition', label: 'Troubles mémoire' });
+          if (questionnaire.isolement) newAlertes.push({ type: 'social', label: 'Isolement' });
+          if (questionnaire.alimentation === false) newAlertes.push({ type: 'alimentation', label: 'Alimentation déséquilibrée' });
+          setAlertes(newAlertes);
+        }
+      }, [questionnaire]);
+      
+      const imc = mesures.poids && mesures.taille 
+        ? (parseFloat(mesures.poids) / Math.pow(parseFloat(mesures.taille), 2)).toFixed(1)
+        : null;
+      
+      const getTestsAAfficher = () => {
+        const tests = [...data.testsObligatoires];
+        if (data.testsConditionnels && questionnaire) {
+          Object.entries(data.testsConditionnels).forEach(([cond, test]) => {
+            if (questionnaire[cond] && !tests.includes(test)) tests.push(test);
+          });
+        }
+        return tests;
+      };
+      
+      const togglePriorite = (alerte) => {
+        if (priorites.find(p => p.type === alerte.type)) {
+          setPriorites(priorites.filter(p => p.type !== alerte.type));
+        } else if (priorites.length < 2) {
+          setPriorites([...priorites, alerte]);
+        }
+      };
+      
+      const updateAction = (index, field, value) => {
+        const newActions = [...ppp.actions];
+        newActions[index][field] = value;
+        setPpp({ ...ppp, actions: newActions });
+      };
+      
+      const genererPPP = () => {
+        if (priorites.length > 0) {
+          setPpp(prev => ({
+            ...prev,
+            objectif1: priorites[0]?.label || '',
+            objectif2: priorites[1]?.label || ''
+          }));
+        }
+        setCurrentPhase(3);
+      };
+
+      return (
+        <div className="min-h-screen bg-gray-50">
+          {/* Header */}
+          <header className={`sticky top-0 z-50 bg-gradient-to-r ${data.gradient} shadow-lg no-print`}>
+            <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <button onClick={onBack} className="text-white/80 hover:text-white text-xl">←</button>
+                <div>
+                  <h1 className="text-lg font-bold text-white">{patientInfo.prenom} {patientInfo.nom}</h1>
+                  <p className="text-white/80 text-sm">{data.label} • {calculerAge(patientInfo.dateNaissance)} ans</p>
+                </div>
+              </div>
+              
+              <div className="flex items-center gap-2">
+                {[1, 2, 3].map(phase => (
+                  <button
+                    key={phase}
+                    onClick={() => setCurrentPhase(phase)}
+                    className={`px-4 py-2 rounded-lg font-medium transition-all ${
+                      currentPhase === phase ? 'bg-white text-gray-800' : 'bg-white/20 text-white'
+                    }`}
+                  >
+                    Phase {phase}
+                  </button>
+                ))}
+              </div>
+              
+              <button
+                onClick={() => onFinish(ppp, mesures, alertes, priorites)}
+                className="bg-white text-gray-800 px-4 py-2 rounded-lg font-medium hover:bg-gray-100"
+              >
+                📄 Terminer
+              </button>
+            </div>
+          </header>
+          
+          <div className="max-w-7xl mx-auto p-4">
+            <div className="grid grid-cols-12 gap-4">
+              
+              {/* Sidebar gauche */}
+              <div className="col-span-3 space-y-4 no-print">
+                <Timer 
+                  isRunning={timerRunning}
+                  seconds={timerSeconds}
+                  onToggle={() => setTimerRunning(!timerRunning)}
+                  onReset={() => setTimerSeconds(0)}
+                />
+                
+                {/* Alertes */}
+                <div className="bg-white rounded-xl shadow-sm border p-4">
+                  <h3 className="font-semibold text-gray-800 mb-3 flex items-center justify-between">
+                    ⚠️ Alertes
+                    {alertes.length > 0 && (
+                      <span className="px-2 py-0.5 bg-orange-500 text-white rounded-full text-xs">{alertes.length}</span>
+                    )}
+                  </h3>
+                  {alertes.length > 0 ? (
+                    <div className="space-y-2">
+                      {alertes.map((a, i) => (
+                        <div
+                          key={i}
+                          onClick={() => currentPhase === 2 && togglePriorite(a)}
+                          className={`p-2 rounded-lg text-sm cursor-pointer transition-all flex items-center justify-between ${
+                            priorites.find(p => p.type === a.type)
+                              ? 'bg-blue-100 border-2 border-blue-400'
+                              : 'bg-orange-50 border border-orange-200 hover:bg-orange-100'
+                          }`}
+                        >
+                          <span>{a.label}</span>
+                          {currentPhase === 2 && priorites.find(p => p.type === a.type) && (
+                            <span className="w-5 h-5 bg-blue-500 text-white rounded-full flex items-center justify-center text-xs">
+                              {priorites.findIndex(p => p.type === a.type) + 1}
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-gray-400 text-sm">Aucune alerte</p>
+                  )}
+                </div>
+                
+                {/* Drapeaux rouges */}
+                <div className="bg-red-50 rounded-xl border border-red-200 p-4">
+                  <h3 className="font-semibold text-red-800 mb-2">🚨 Drapeaux rouges</h3>
+                  <div className="space-y-1 text-xs">
+                    {DRAPEAUX_ROUGES.map((d, i) => (
+                      <p key={i} className="text-red-700">{d.condition} → {d.action}</p>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              
+              {/* Zone centrale */}
+              <div className="col-span-6">
+                {/* PHASE 1 */}
+                {currentPhase === 1 && (
+                  <div className="space-y-4">
+                    <div className="bg-white rounded-xl shadow-sm border p-5">
+                      <h2 className="text-lg font-bold text-gray-800 mb-4">
+                        <span className="inline-flex w-8 h-8 bg-blue-100 text-blue-600 rounded-full items-center justify-center mr-2">1</span>
+                        Mesures cliniques
+                      </h2>
+                      
+                      <div className="space-y-3">
+                        {getTestsAAfficher().map(testId => {
+                          const test = TESTS_CLINIQUES[testId];
+                          const done = testsRealises[testId];
+                          
+                          return (
+                            <div key={testId} className={`p-4 rounded-xl border-2 ${done ? 'border-emerald-300 bg-emerald-50' : 'border-gray-200 bg-gray-50'}`}>
+                              <div className="flex items-center justify-between mb-2">
+                                <div className="flex items-center gap-3">
+                                  <span className="text-2xl">{test.icon}</span>
+                                  <div>
+                                    <span className="font-medium">{test.label}</span>
+                                    {test.obligatoire && <span className="ml-2 px-2 py-0.5 bg-red-100 text-red-600 text-xs rounded-full">Obligatoire</span>}
+                                    <p className="text-sm text-gray-500">{test.description}</p>
+                                  </div>
+                                </div>
+                                <button
+                                  onClick={() => setTestsRealises({ ...testsRealises, [testId]: !done })}
+                                  className={`w-8 h-8 rounded-full flex items-center justify-center ${done ? 'bg-emerald-500 text-white' : 'bg-gray-200'}`}
+                                >✓</button>
+                              </div>
+                              
+                              {testId === 'pa' && (
+                                <div className="flex gap-3 mt-3">
+                                  <div className="flex-1">
+                                    <label className="text-xs text-gray-500">Systolique</label>
+                                    <input type="number" value={mesures.pa_sys} onChange={(e) => setMesures({ ...mesures, pa_sys: e.target.value })}
+                                      className="w-full px-3 py-2 border rounded-lg text-center font-mono" placeholder="140" />
+                                  </div>
+                                  <div className="flex-1">
+                                    <label className="text-xs text-gray-500">Diastolique</label>
+                                    <input type="number" value={mesures.pa_dia} onChange={(e) => setMesures({ ...mesures, pa_dia: e.target.value })}
+                                      className="w-full px-3 py-2 border rounded-lg text-center font-mono" placeholder="90" />
+                                  </div>
+                                  {mesures.pa_sys >= 140 && <span className="self-end px-3 py-2 bg-orange-100 text-orange-700 rounded-lg text-sm">⚠️ HTA</span>}
+                                </div>
+                              )}
+                              
+                              {testId === 'poids_taille' && (
+                                <div className="flex gap-3 mt-3">
+                                  <div className="flex-1">
+                                    <label className="text-xs text-gray-500">Poids (kg)</label>
+                                    <input type="number" value={mesures.poids} onChange={(e) => setMesures({ ...mesures, poids: e.target.value })}
+                                      className="w-full px-3 py-2 border rounded-lg text-center font-mono" placeholder="70" />
+                                  </div>
+                                  <div className="flex-1">
+                                    <label className="text-xs text-gray-500">Taille (m)</label>
+                                    <input type="number" step="0.01" value={mesures.taille} onChange={(e) => setMesures({ ...mesures, taille: e.target.value })}
+                                      className="w-full px-3 py-2 border rounded-lg text-center font-mono" placeholder="1.70" />
+                                  </div>
+                                  {imc && (
+                                    <span className={`self-end px-3 py-2 rounded-lg text-sm ${
+                                      parseFloat(imc) >= 30 ? 'bg-red-100 text-red-700' :
+                                      parseFloat(imc) >= 25 ? 'bg-orange-100 text-orange-700' :
+                                      'bg-emerald-100 text-emerald-700'
+                                    }`}>IMC: {imc}</span>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                    
+                    <button onClick={() => setCurrentPhase(2)} className={`w-full py-4 bg-gradient-to-r ${data.gradient} text-white rounded-xl font-bold text-lg`}>
+                      Passer à la priorisation →
+                    </button>
+                  </div>
+                )}
+                
+                {/* PHASE 2 */}
+                {currentPhase === 2 && (
+                  <div className="space-y-4">
+                    <div className="bg-white rounded-xl shadow-sm border p-5">
+                      <h2 className="text-lg font-bold text-gray-800 mb-4">
+                        <span className="inline-flex w-8 h-8 bg-purple-100 text-purple-600 rounded-full items-center justify-center mr-2">2</span>
+                        Priorisation partagée
+                      </h2>
+                      
+                      <div className="bg-purple-50 border border-purple-200 rounded-lg p-4 mb-4">
+                        <p className="text-purple-800">👆 Cliquez sur 1 ou 2 alertes dans la sidebar pour définir les priorités avec le patient.</p>
+                      </div>
+                      
+                      {priorites.length > 0 ? (
+                        <div className="space-y-3">
+                          {priorites.map((p, i) => (
+                            <div key={i} className="p-4 bg-blue-50 border-2 border-blue-300 rounded-xl flex items-center gap-3">
+                              <span className="w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold">{i + 1}</span>
+                              <span className="font-medium text-blue-800">{p.label}</span>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-gray-400 text-center py-8">Sélectionnez 1 ou 2 priorités</p>
+                      )}
+                    </div>
+                    
+                    {priorites.length > 0 && (
+                      <div className="bg-white rounded-xl shadow-sm border p-5">
+                        <h3 className="font-bold text-gray-800 mb-4">🎯 Entretien motivationnel</h3>
+                        <div className="space-y-4">
+                          <div>
+                            <label className="text-sm font-medium text-gray-700 mb-2 block">Motivation (0-10)</label>
+                            <div className="flex items-center gap-3">
+                              <input type="range" min="0" max="10" value={motivationScore} onChange={(e) => setMotivationScore(parseInt(e.target.value))} className="flex-1" />
+                              <span className={`text-2xl font-bold ${motivationScore >= 7 ? 'text-emerald-500' : motivationScore >= 4 ? 'text-orange-500' : 'text-red-500'}`}>{motivationScore}/10</span>
+                            </div>
+                          </div>
+                          <div>
+                            <label className="text-sm font-medium text-gray-700 mb-2 block">Freins identifiés</label>
+                            <textarea value={ppp.freins} onChange={(e) => setPpp({ ...ppp, freins: e.target.value })}
+                              placeholder="Qu'est-ce qui empêche le changement ?" className="w-full px-4 py-3 border rounded-lg resize-none h-20" />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    
+                    <button onClick={genererPPP} disabled={priorites.length === 0}
+                      className={`w-full py-4 bg-gradient-to-r from-purple-500 to-purple-600 text-white rounded-xl font-bold text-lg disabled:opacity-50`}>
+                      Générer le PPP →
+                    </button>
+                  </div>
+                )}
+                
+                {/* PHASE 3 */}
+                {currentPhase === 3 && (
+                  <div className="space-y-4">
+                    <div className="bg-white rounded-xl shadow-sm border p-5">
+                      <h2 className="text-lg font-bold text-gray-800 mb-4">
+                        <span className="inline-flex w-8 h-8 bg-emerald-100 text-emerald-600 rounded-full items-center justify-center mr-2">3</span>
+                        Plan Personnalisé de Prévention
+                      </h2>
+                      
+                      <div className="space-y-4">
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">🎯 Objectif prioritaire n°1</label>
+                          <input type="text" value={ppp.objectif1} onChange={(e) => setPpp({ ...ppp, objectif1: e.target.value })}
+                            className="w-full px-4 py-3 border-2 border-emerald-200 rounded-lg bg-emerald-50" placeholder="Ex: Arrêter de fumer" />
+                        </div>
+                        
+                        {priorites.length > 1 && (
+                          <div>
+                            <label className="text-sm font-medium text-gray-700 mb-2 block">🎯 Objectif secondaire</label>
+                            <input type="text" value={ppp.objectif2} onChange={(e) => setPpp({ ...ppp, objectif2: e.target.value })}
+                              className="w-full px-4 py-3 border border-gray-200 rounded-lg" placeholder="Ex: Augmenter l'activité physique" />
+                          </div>
+                        )}
+                        
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">✅ Actions concrètes</label>
+                          {ppp.actions.map((a, i) => (
+                            <div key={i} className="bg-gray-50 rounded-lg p-3 mb-2">
+                              <div className="flex items-center gap-2 mb-2">
+                                <span className="w-6 h-6 bg-blue-500 text-white rounded-full flex items-center justify-center text-sm">{i + 1}</span>
+                                <input type="text" value={a.action} onChange={(e) => updateAction(i, 'action', e.target.value)}
+                                  className="flex-1 px-3 py-2 border rounded-lg" placeholder="Action concrète" />
+                              </div>
+                              <div className="grid grid-cols-2 gap-2 ml-8">
+                                <input type="text" value={a.quand} onChange={(e) => updateAction(i, 'quand', e.target.value)}
+                                  className="px-3 py-2 border rounded-lg text-sm" placeholder="Quand ?" />
+                                <input type="text" value={a.comment} onChange={(e) => updateAction(i, 'comment', e.target.value)}
+                                  className="px-3 py-2 border rounded-lg text-sm" placeholder="Comment ?" />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                        
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">👁️ Points de suivi</label>
+                          <textarea value={ppp.suivi} onChange={(e) => setPpp({ ...ppp, suivi: e.target.value })}
+                            className="w-full px-4 py-3 border rounded-lg resize-none h-20" placeholder="Ex: Recontrôler PA dans 3 mois, RDV médecin si..." />
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <button onClick={() => onFinish(ppp, mesures, alertes, priorites)}
+                      className="w-full py-4 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-xl font-bold text-lg">
+                      📄 Générer le document final
+                    </button>
+                  </div>
+                )}
+              </div>
+              
+              {/* Sidebar droite */}
+              <div className="col-span-3 space-y-4 no-print">
+                <div className="bg-white rounded-xl shadow-sm border p-4">
+                  <h3 className="font-semibold text-gray-800 mb-3">🎯 Focus {data.label}</h3>
+                  <ul className="space-y-2">
+                    {data.focusPrioritaires.map((f, i) => (
+                      <li key={i} className="text-sm text-gray-600 flex items-start gap-2">
+                        <span className="text-blue-500">→</span>{f}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                
+                <div className="bg-indigo-50 rounded-xl border border-indigo-200 p-4">
+                  <button onClick={() => setShowPhrases(!showPhrases)} className="w-full flex items-center justify-between">
+                    <h3 className="font-semibold text-indigo-800">💬 Phrases types</h3>
+                    <span>{showPhrases ? '▼' : '▶'}</span>
+                  </button>
+                  {showPhrases && (
+                    <div className="mt-3 space-y-2">
+                      {Object.entries(PHRASES_TYPES).map(([k, v]) => (
+                        <div key={k} className="bg-white/60 rounded-lg p-2">
+                          <span className="text-xs text-indigo-600 uppercase">{k}</span>
+                          <p className="text-sm text-gray-700 italic">"{v}"</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                
+                {priorites.length > 0 && (
+                  <div className="bg-white rounded-xl shadow-sm border p-4">
+                    <h3 className="font-semibold text-gray-800 mb-3">📚 Ressources</h3>
+                    {priorites.map((p, i) => {
+                      const res = RESSOURCES_DETAILLEES[p.type];
+                      if (!res) return null;
+                      return (
+                        <div key={i} className="mb-3">
+                          <p className="text-sm font-medium text-gray-700 mb-1">{p.label}</p>
+                          {res.numeros?.map((n, j) => (
+                            <p key={j} className="text-sm text-blue-600">📞 {n.nom}: {n.tel}</p>
+                          ))}
+                          {res.sites?.slice(0, 2).map((s, j) => (
+                            <p key={j} className="text-xs text-gray-500">🌐 {s}</p>
+                          ))}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    // ============================================
+    // ÉCRAN PPP FINAL (FORMAT OFFICIEL)
+    // ============================================
+    const EcranPPPFinal = ({ tranche, patientInfo, ppp, mesures, alertes, priorites, onRestart }) => {
+      const data = TRANCHES_AGE[tranche];
+      const today = new Date();
+      const age = calculerAge(patientInfo.dateNaissance);
+      const imc = mesures.poids && mesures.taille ? (parseFloat(mesures.poids) / Math.pow(parseFloat(mesures.taille), 2)).toFixed(1) : null;
+      
+      const [transmission, setTransmission] = useState({ mssante: false, dmp: false, patient: true });
+      
+      const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=${encodeURIComponent('PPP-' + Date.now())}`;
+      
+      // Ressources selon priorités
+      const ressourcesPrioritaires = priorites.map(p => RESSOURCES_DETAILLEES[p.type]).filter(Boolean);
+
+      return (
+        <div className="min-h-screen bg-gray-200 print:bg-white">
+          {/* Actions (non imprimées) */}
+          <div className="no-print sticky top-0 z-40 bg-white shadow-md">
+            <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
+              <button onClick={onRestart} className="text-gray-600 hover:text-gray-800">🔄 Nouveau bilan</button>
+              <div className="flex gap-3">
+                <button onClick={() => alert('Connexion MSSanté à configurer')} className="px-4 py-2 border border-blue-500 text-blue-600 rounded-lg font-medium hover:bg-blue-50">
+                  📧 Envoyer au MT
+                </button>
+                <button onClick={() => window.print()} className="px-5 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">
+                  🖨️ Imprimer / PDF
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          {/* Document PPP */}
+          <div className="max-w-4xl mx-auto p-6 print:p-0 print:max-w-none">
+            <div className="ppp-document bg-white shadow-xl print:shadow-none">
+              
+              {/* EN-TÊTE OFFICIEL */}
+              <div className="border-b-4 border-blue-600 p-6 print:p-4">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <p className="text-sm text-gray-500 mb-1">RÉPUBLIQUE FRANÇAISE</p>
+                    <p className="text-xs text-gray-400">Ministère de la Santé et de la Prévention</p>
+                  </div>
+                  <img src={qrCodeUrl} alt="QR" className="w-16 h-16 print:w-14 print:h-14" />
+                </div>
+                <div className="text-center mt-4">
+                  <h1 className="text-2xl font-bold text-blue-800 print:text-xl">🏥 PLAN PERSONNALISÉ DE PRÉVENTION</h1>
+                  <p className="text-blue-600 font-medium">Mon Bilan Prévention</p>
+                </div>
+              </div>
+              
+              {/* SECTION 1 : INFORMATIONS PATIENT */}
+              <div className="ppp-section border-b border-gray-200 p-6 print:p-4">
+                <h2 className="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2 print:text-base">
+                  <span className="w-7 h-7 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-sm">1</span>
+                  INFORMATIONS DU BÉNÉFICIAIRE
+                </h2>
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <p><span className="text-gray-500">Nom :</span> <strong>{patientInfo.nom}</strong></p>
+                    <p><span className="text-gray-500">Prénom :</span> <strong>{patientInfo.prenom}</strong></p>
+                    <p><span className="text-gray-500">Date de naissance :</span> {formatDate(patientInfo.dateNaissance)} ({age} ans)</p>
+                    <p><span className="text-gray-500">Sexe :</span> {patientInfo.sexe === 'F' ? 'Femme' : patientInfo.sexe === 'H' ? 'Homme' : 'Autre'}</p>
+                  </div>
+                  <div>
+                    <p><span className="text-gray-500">Tranche d'âge :</span> <strong className={data.textColor}>{data.label}</strong></p>
+                    <p><span className="text-gray-500">Date du bilan :</span> {formatDateLong(today)}</p>
+                    <p><span className="text-gray-500">Professionnel :</span> Pharmacien</p>
+                    {patientInfo.telephone && <p><span className="text-gray-500">Tél :</span> {patientInfo.telephone}</p>}
+                  </div>
+                </div>
+              </div>
+              
+              {/* SECTION 2 : MESURES CLINIQUES */}
+              <div className="ppp-section border-b border-gray-200 p-6 print:p-4">
+                <h2 className="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2 print:text-base">
+                  <span className="w-7 h-7 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-sm">2</span>
+                  MESURES RÉALISÉES LORS DU BILAN
+                </h2>
+                <div className="grid grid-cols-3 gap-4 mb-4">
+                  {mesures.pa_sys && mesures.pa_dia && (
+                    <div className={`p-3 rounded-lg ${parseInt(mesures.pa_sys) >= 140 ? 'bg-orange-50 border border-orange-200' : 'bg-gray-50'}`}>
+                      <p className="text-xs text-gray-500">Pression artérielle</p>
+                      <p className="text-lg font-bold">{mesures.pa_sys}/{mesures.pa_dia} mmHg</p>
+                      {parseInt(mesures.pa_sys) >= 140 && <p className="text-xs text-orange-600">⚠️ Élevée</p>}
+                    </div>
+                  )}
+                  {mesures.poids && (
+                    <div className="bg-gray-50 p-3 rounded-lg">
+                      <p className="text-xs text-gray-500">Poids</p>
+                      <p className="text-lg font-bold">{mesures.poids} kg</p>
+                    </div>
+                  )}
+                  {imc && (
+                    <div className={`p-3 rounded-lg ${parseFloat(imc) >= 30 ? 'bg-red-50 border border-red-200' : parseFloat(imc) >= 25 ? 'bg-orange-50 border border-orange-200' : 'bg-gray-50'}`}>
+                      <p className="text-xs text-gray-500">IMC</p>
+                      <p className="text-lg font-bold">{imc} kg/m²</p>
+                      {parseFloat(imc) >= 30 && <p className="text-xs text-red-600">Obésité</p>}
+                      {parseFloat(imc) >= 25 && parseFloat(imc) < 30 && <p className="text-xs text-orange-600">Surpoids</p>}
+                    </div>
+                  )}
+                </div>
+                
+                {alertes.length > 0 && (
+                  <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
+                    <p className="font-medium text-orange-800 mb-2">⚠️ Points d'attention identifiés :</p>
+                    <div className="flex flex-wrap gap-2">
+                      {alertes.map((a, i) => (
+                        <span key={i} className="px-2 py-1 bg-orange-100 text-orange-700 rounded text-sm">{a.label}</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+              
+              {/* SECTION 3 : OBJECTIFS */}
+              <div className="ppp-section border-b border-gray-200 p-6 print:p-4">
+                <h2 className="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2 print:text-base">
+                  <span className="w-7 h-7 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-sm">3</span>
+                  🎯 MES OBJECTIFS DE SANTÉ
+                </h2>
+                <div className="space-y-4">
+                  <div className="bg-emerald-50 border-2 border-emerald-300 rounded-xl p-4">
+                    <p className="text-sm text-emerald-600 font-medium mb-1">Objectif prioritaire n°1</p>
+                    <p className="text-lg font-bold text-emerald-800">{ppp.objectif1 || 'Non défini'}</p>
+                  </div>
+                  {ppp.objectif2 && (
+                    <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                      <p className="text-sm text-blue-600 font-medium mb-1">Objectif secondaire</p>
+                      <p className="font-medium text-blue-800">{ppp.objectif2}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+              
+              {/* SECTION 4 : ACTIONS */}
+              <div className="ppp-section border-b border-gray-200 p-6 print:p-4">
+                <h2 className="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2 print:text-base">
+                  <span className="w-7 h-7 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-sm">4</span>
+                  ✅ MES ACTIONS CONCRÈTES
+                </h2>
+                <div className="space-y-3">
+                  {ppp.actions.filter(a => a.action).map((a, i) => (
+                    <div key={i} className="bg-gray-50 rounded-lg p-4">
+                      <div className="flex items-start gap-3">
+                        <span className="w-7 h-7 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0">{i + 1}</span>
+                        <div className="flex-1">
+                          <p className="font-medium text-gray-800">{a.action}</p>
+                          {(a.quand || a.comment) && (
+                            <div className="mt-2 text-sm text-gray-600">
+                              {a.quand && <p>→ <span className="font-medium">Quand ?</span> {a.quand}</p>}
+                              {a.comment && <p>→ <span className="font-medium">Comment ?</span> {a.comment}</p>}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                  {ppp.actions.filter(a => a.action).length === 0 && (
+                    <p className="text-gray-400 italic">Aucune action définie</p>
+                  )}
+                </div>
+              </div>
+              
+              {/* SECTION 5 : RESSOURCES */}
+              <div className="ppp-section border-b border-gray-200 p-6 print:p-4">
+                <h2 className="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2 print:text-base">
+                  <span className="w-7 h-7 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center text-sm">5</span>
+                  📚 RESSOURCES POUR M'AIDER
+                </h2>
+                
+                {ressourcesPrioritaires.length > 0 ? (
+                  <div className="grid grid-cols-2 gap-4 print:grid-cols-1">
+                    {ressourcesPrioritaires.map((res, i) => (
+                      <div key={i} className="bg-gray-50 rounded-lg p-4">
+                        {res.numeros?.length > 0 && (
+                          <div className="mb-3">
+                            <p className="text-sm font-medium text-gray-700 mb-1">📞 Numéros utiles</p>
+                            {res.numeros.map((n, j) => (
+                              <p key={j} className="text-sm"><strong>{n.nom}</strong> : {n.tel}</p>
+                            ))}
+                          </div>
+                        )}
+                        {res.sites?.length > 0 && (
+                          <div className="mb-3">
+                            <p className="text-sm font-medium text-gray-700 mb-1">🌐 Sites internet</p>
+                            {res.sites.map((s, j) => <p key={j} className="text-sm text-blue-600">{s}</p>)}
+                          </div>
+                        )}
+                        {res.apps?.length > 0 && (
+                          <div className="mb-3">
+                            <p className="text-sm font-medium text-gray-700 mb-1">📱 Applications</p>
+                            {res.apps.map((a, j) => <p key={j} className="text-sm">{a}</p>)}
+                          </div>
+                        )}
+                        {res.professionnels?.length > 0 && (
+                          <div>
+                            <p className="text-sm font-medium text-gray-700 mb-1">👨‍⚕️ Professionnels</p>
+                            {res.professionnels.map((p, j) => <p key={j} className="text-sm">{p}</p>)}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-gray-500 italic">Ressources générales sur www.sante.fr</p>
+                )}
+              </div>
+              
+              {/* SECTION 6 : SUIVI */}
+              <div className="ppp-section border-b border-gray-200 p-6 print:p-4">
+                <h2 className="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2 print:text-base">
+                  <span className="w-7 h-7 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center text-sm">6</span>
+                  👁️ POINTS À SURVEILLER / SUIVI
+                </h2>
+                
+                <div className="grid grid-cols-2 gap-4 print:grid-cols-1">
+                  <div className="bg-gray-50 rounded-lg p-4">
+                    <p className="font-medium text-gray-700 mb-2">📅 Dépistages recommandés</p>
+                    <ul className="text-sm space-y-1">
+                      {data.depistagesRecommandes.map((d, i) => (
+                        <li key={i} className="flex items-start gap-2">
+                          <span>•</span>{d}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  
+                  <div className="bg-gray-50 rounded-lg p-4">
+                    <p className="font-medium text-gray-700 mb-2">📝 Notes de suivi</p>
+                    <p className="text-sm text-gray-600">{ppp.suivi || 'Aucune note de suivi'}</p>
+                    {ppp.freins && (
+                      <div className="mt-3">
+                        <p className="font-medium text-gray-700 mb-1">🚧 Freins identifiés</p>
+                        <p className="text-sm text-gray-600">{ppp.freins}</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+              
+              {/* SECTION 7 : SIGNATURES ET TRANSMISSION */}
+              <div className="ppp-section p-6 print:p-4">
+                <div className="grid grid-cols-2 gap-8 mb-6">
+                  <div>
+                    <p className="font-medium text-gray-700 mb-2">Le bénéficiaire</p>
+                    <p className="text-sm text-gray-500 mb-4">(lu et approuvé)</p>
+                    <div className="border-b-2 border-gray-300 h-12"></div>
+                    <p className="text-sm text-gray-400 mt-1">Signature</p>
+                  </div>
+                  <div>
+                    <p className="font-medium text-gray-700 mb-2">Le pharmacien</p>
+                    <p className="text-sm text-gray-500 mb-4">&nbsp;</p>
+                    <div className="border-b-2 border-gray-300 h-12"></div>
+                    <p className="text-sm text-gray-400 mt-1">Signature et cachet</p>
+                  </div>
+                </div>
+                
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <p className="font-medium text-blue-800 mb-3">📧 TRANSMISSION AU MÉDECIN TRAITANT</p>
+                  {patientInfo.medecinNom && <p className="text-sm mb-2"><strong>{patientInfo.medecinNom}</strong> {patientInfo.medecinTel && `- ${patientInfo.medecinTel}`}</p>}
+                  <div className="space-y-2 text-sm">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <div className={`checkbox-custom ${transmission.mssante ? 'checked' : ''}`} onClick={() => setTransmission({...transmission, mssante: !transmission.mssante})}>
+                        {transmission.mssante && '✓'}
+                      </div>
+                      Messagerie sécurisée (MSSanté)
+                    </label>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <div className={`checkbox-custom ${transmission.dmp ? 'checked' : ''}`} onClick={() => setTransmission({...transmission, dmp: !transmission.dmp})}>
+                        {transmission.dmp && '✓'}
+                      </div>
+                      Dossier Médical Partagé (DMP)
+                    </label>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <div className={`checkbox-custom ${transmission.patient ? 'checked' : ''}`} onClick={() => setTransmission({...transmission, patient: !transmission.patient})}>
+                        {transmission.patient && '✓'}
+                      </div>
+                      Remis en main propre au patient
+                    </label>
+                  </div>
+                  <p className="text-sm text-gray-500 mt-3">Date de transmission : {formatDateLong(today)}</p>
+                </div>
+              </div>
+              
+              {/* PIED DE PAGE OFFICIEL */}
+              <div className="bg-gray-100 border-t-2 border-gray-300 p-4 text-center text-sm">
+                <p className="text-gray-600 mb-1">Document généré dans le cadre du dispositif <strong>"Mon Bilan Prévention"</strong></p>
+                <p className="text-blue-600 font-medium">www.sante.fr</p>
+                <div className="flex justify-center gap-6 mt-3 text-xs text-gray-500">
+                  <span>Bilan réalisé le : {formatDateLong(today)}</span>
+                  <span>Code acte : RDP</span>
+                  <span>Rémunération : 30€</span>
+                </div>
+                <p className="text-xs text-gray-400 mt-2">Ce bilan ne peut être réalisé qu'une fois par tranche d'âge.</p>
+              </div>
+              
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    // ============================================
+    // APP PRINCIPALE
+    // ============================================
+    function App() {
+      const [screen, setScreen] = useState('accueil');
+      const [tranche, setTranche] = useState(null);
+      const [patientInfo, setPatientInfo] = useState(null);
+      const [questionnaire, setQuestionnaire] = useState(null);
+      const [pppData, setPppData] = useState(null);
+      const [mesuresData, setMesuresData] = useState(null);
+      const [alertesData, setAlertesData] = useState([]);
+      const [prioritesData, setPrioritesData] = useState([]);
+      
+      const handleSelectTranche = (t) => { setTranche(t); setScreen('info_patient'); };
+      const handlePatientComplete = (info) => { setPatientInfo(info); setScreen('choix_mode'); };
+      const handleSelectMode = (mode) => { setScreen(mode === 'flash' ? 'flash' : 'consultation'); if (mode !== 'flash') setQuestionnaire({}); };
+      const handleFlashComplete = (responses) => { setQuestionnaire(responses); setScreen('consultation'); };
+      const handleFinish = (ppp, mesures, alertes, priorites) => { setPppData(ppp); setMesuresData(mesures); setAlertesData(alertes); setPrioritesData(priorites); setScreen('ppp_final'); };
+      const handleRestart = () => { setScreen('accueil'); setTranche(null); setPatientInfo(null); setQuestionnaire(null); setPppData(null); setMesuresData(null); setAlertesData([]); setPrioritesData([]); };
+      
+      switch (screen) {
+        case 'accueil': return <EcranAccueil onSelectTranche={handleSelectTranche} />;
+        case 'info_patient': return <EcranInfoPatient tranche={tranche} onComplete={handlePatientComplete} onBack={() => setScreen('accueil')} />;
+        case 'choix_mode': return <EcranChoixMode tranche={tranche} onSelectMode={handleSelectMode} onBack={() => setScreen('info_patient')} />;
+        case 'flash': return <QuestionnaireFlash tranche={tranche} onComplete={handleFlashComplete} onBack={() => setScreen('choix_mode')} />;
+        case 'consultation': return <EcranConsultation tranche={tranche} patientInfo={patientInfo} questionnaire={questionnaire} onFinish={handleFinish} onBack={() => setScreen('choix_mode')} />;
+        case 'ppp_final': return <EcranPPPFinal tranche={tranche} patientInfo={patientInfo} ppp={pppData} mesures={mesuresData} alertes={alertesData} priorites={prioritesData} onRestart={handleRestart} />;
+        default: return <EcranAccueil onSelectTranche={handleSelectTranche} />;
+      }
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

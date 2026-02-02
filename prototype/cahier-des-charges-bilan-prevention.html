@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cahier des Charges - Mon Bilan Prévention</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 2cm;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      color: #1f2937;
+      max-width: 210mm;
+      margin: 0 auto;
+      padding: 20px;
+      background: #f8fafc;
+    }
+    @media print {
+      body {
+        background: white;
+        padding: 0;
+        font-size: 10pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .page-break {
+        page-break-after: always;
+      }
+      section {
+        page-break-inside: avoid;
+      }
+    }
+    .document {
+      background: white;
+      padding: 40px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    @media print {
+      .document {
+        box-shadow: none;
+        padding: 0;
+      }
+    }
+    
+    /* Cover page */
+    .cover {
+      text-align: center;
+      padding: 60px 40px;
+      border: 3px solid #2563eb;
+      margin-bottom: 40px;
+    }
+    .cover h1 {
+      font-size: 28px;
+      color: #1e40af;
+      margin-bottom: 10px;
+    }
+    .cover h2 {
+      font-size: 20px;
+      color: #3b82f6;
+      font-weight: normal;
+      margin-bottom: 40px;
+    }
+    .cover .meta {
+      margin-top: 60px;
+      text-align: left;
+      display: inline-block;
+    }
+    .cover .meta p {
+      margin: 8px 0;
+      color: #6b7280;
+    }
+    
+    /* Headers */
+    h1 {
+      font-size: 24px;
+      color: #1e40af;
+      border-bottom: 3px solid #3b82f6;
+      padding-bottom: 10px;
+      margin-top: 40px;
+    }
+    h2 {
+      font-size: 18px;
+      color: #1e3a8a;
+      margin-top: 30px;
+      border-left: 4px solid #3b82f6;
+      padding-left: 12px;
+    }
+    h3 {
+      font-size: 14px;
+      color: #374151;
+      margin-top: 20px;
+    }
+    
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 15px 0;
+      font-size: 12px;
+    }
+    th, td {
+      border: 1px solid #d1d5db;
+      padding: 10px 12px;
+      text-align: left;
+    }
+    th {
+      background: #eff6ff;
+      font-weight: 600;
+      color: #1e40af;
+    }
+    tr:nth-child(even) {
+      background: #f9fafb;
+    }
+    
+    /* Lists */
+    ul, ol {
+      margin: 10px 0;
+      padding-left: 25px;
+    }
+    li {
+      margin: 5px 0;
+    }
+    
+    /* Code blocks */
+    pre {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 15px;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    code {
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+    }
+    
+    /* Info boxes */
+    .info-box {
+      background: #eff6ff;
+      border-left: 4px solid #3b82f6;
+      padding: 15px 20px;
+      margin: 15px 0;
+      border-radius: 0 6px 6px 0;
+    }
+    .warning-box {
+      background: #fef3c7;
+      border-left: 4px solid #f59e0b;
+      padding: 15px 20px;
+      margin: 15px 0;
+      border-radius: 0 6px 6px 0;
+    }
+    .success-box {
+      background: #d1fae5;
+      border-left: 4px solid #10b981;
+      padding: 15px 20px;
+      margin: 15px 0;
+      border-radius: 0 6px 6px 0;
+    }
+    
+    /* TOC */
+    .toc {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 20px 30px;
+      margin: 30px 0;
+      border-radius: 8px;
+    }
+    .toc h2 {
+      border: none;
+      padding: 0;
+      margin: 0 0 15px 0;
+    }
+    .toc ol {
+      padding-left: 20px;
+    }
+    .toc li {
+      margin: 8px 0;
+    }
+    .toc a {
+      color: #1e40af;
+      text-decoration: none;
+    }
+    .toc a:hover {
+      text-decoration: underline;
+    }
+    
+    /* Signatures */
+    .signatures {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      margin-top: 60px;
+      padding-top: 30px;
+      border-top: 2px solid #e5e7eb;
+    }
+    .signature-box {
+      text-align: center;
+    }
+    .signature-box p {
+      margin: 5px 0;
+    }
+    .signature-line {
+      border-bottom: 1px solid #374151;
+      height: 60px;
+      margin-top: 30px;
+    }
+    
+    /* Print button */
+    .print-btn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .print-btn:hover {
+      background: #1d4ed8;
+    }
+
+    /* Diagram boxes */
+    .diagram {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+      font-family: monospace;
+      font-size: 11px;
+      white-space: pre;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <button class="print-btn no-print" onclick="window.print()">🖨️ Imprimer / PDF</button>
+  
+  <div class="document">
+    
+    <!-- PAGE DE COUVERTURE -->
+    <div class="cover">
+      <h1>📋 CAHIER DES CHARGES</h1>
+      <h2>Application "Mon Bilan Prévention"</h2>
+      <p style="font-size: 16px; color: #6b7280;">Outil numérique d'aide à la consultation pour professionnels de santé</p>
+      
+      <div class="meta">
+        <p><strong>Version :</strong> 1.0</p>
+        <p><strong>Date :</strong> 1er février 2025</p>
+        <p><strong>Auteur :</strong> [Votre nom]</p>
+        <p><strong>Statut :</strong> Document de référence pour développement</p>
+      </div>
+    </div>
+    
+    <!-- TABLE DES MATIÈRES -->
+    <div class="toc">
+      <h2>📑 Table des matières</h2>
+      <ol>
+        <li><a href="#contexte">Contexte et présentation du projet</a></li>
+        <li><a href="#objectifs">Objectifs et enjeux</a></li>
+        <li><a href="#utilisateurs">Utilisateurs cibles</a></li>
+        <li><a href="#fonctionnel">Description fonctionnelle</a></li>
+        <li><a href="#parcours">Parcours utilisateur détaillé</a></li>
+        <li><a href="#technique">Spécifications techniques</a></li>
+        <li><a href="#design">Design et ergonomie</a></li>
+        <li><a href="#donnees">Données et référentiels</a></li>
+        <li><a href="#securite">Contraintes réglementaires et sécurité</a></li>
+        <li><a href="#livrables">Livrables attendus</a></li>
+        <li><a href="#planning">Planning et budget</a></li>
+        <li><a href="#annexes">Annexes</a></li>
+      </ol>
+    </div>
+    
+    <div class="page-break"></div>
+    
+    <!-- SECTION 1 -->
+    <section id="contexte">
+      <h1>1. Contexte et présentation du projet</h1>
+      
+      <h2>1.1 Contexte général</h2>
+      <p>Le dispositif <strong>"Mon Bilan Prévention"</strong> est un programme national de santé publique mis en place par le Ministère de la Santé et l'Assurance Maladie. Il permet aux assurés de bénéficier d'un bilan de prévention gratuit à 4 moments clés de leur vie :</p>
+      
+      <table>
+        <tr>
+          <th>Tranche d'âge</th>
+          <th>Thématiques prioritaires</th>
+        </tr>
+        <tr>
+          <td><strong>18-25 ans</strong></td>
+          <td>Addictions, santé mentale, santé sexuelle, vaccinations</td>
+        </tr>
+        <tr>
+          <td><strong>45-50 ans</strong></td>
+          <td>Dépistages cancers, risques cardiovasculaires, activité physique</td>
+        </tr>
+        <tr>
+          <td><strong>60-65 ans</strong></td>
+          <td>Maladies chroniques, dépistages, prévention chutes, troubles sensoriels</td>
+        </tr>
+        <tr>
+          <td><strong>70-75 ans</strong></td>
+          <td>Fragilité (ICOPE), polymédication, chutes, isolement, cognition</td>
+        </tr>
+      </table>
+      
+      <p>Ce bilan peut être réalisé par différents professionnels de santé : médecins, pharmaciens, infirmiers, sages-femmes. Il est rémunéré <strong>30€</strong> par l'Assurance Maladie (code acte RDP).</p>
+      
+      <h2>1.2 Problématique identifiée</h2>
+      <p>La durée officielle recommandée du bilan est de <strong>30 à 45 minutes</strong>. Cette durée pose un problème de <strong>rentabilité économique</strong> :</p>
+      
+      <table>
+        <tr>
+          <th>Durée</th>
+          <th>Rémunération horaire équivalente</th>
+        </tr>
+        <tr>
+          <td>45 min</td>
+          <td>40€/h</td>
+        </tr>
+        <tr>
+          <td>30 min</td>
+          <td>60€/h</td>
+        </tr>
+        <tr style="background: #d1fae5;">
+          <td><strong>15 min</strong></td>
+          <td><strong>120€/h ✅</strong></td>
+        </tr>
+      </table>
+      
+      <div class="success-box">
+        <strong>Objectif économique :</strong> Réduire la durée à 15 minutes maximum tout en maintenant la qualité du bilan et la conformité réglementaire.
+      </div>
+      
+      <h2>1.3 Solution proposée</h2>
+      <p>Développer une <strong>application web/tablette</strong> qui :</p>
+      <ul>
+        <li>Guide le professionnel de santé étape par étape</li>
+        <li>Automatise les calculs et la génération de documents</li>
+        <li>Optimise le temps de consultation</li>
+        <li>Garantit la conformité avec le cadre officiel</li>
+        <li>Génère un Plan Personnalisé de Prévention (PPP) conforme</li>
+      </ul>
+      
+      <h2>1.4 Périmètre du projet</h2>
+      <table>
+        <tr>
+          <th>✅ Inclus (V1)</th>
+          <th>❌ Exclus (V1)</th>
+        </tr>
+        <tr>
+          <td>Application web responsive</td>
+          <td>Application native iOS/Android</td>
+        </tr>
+        <tr>
+          <td>Mode hors-ligne (PWA)</td>
+          <td>Connexion aux logiciels métier</td>
+        </tr>
+        <tr>
+          <td>Génération PDF du PPP</td>
+          <td>Intégration DMP/MSSanté automatisée</td>
+        </tr>
+        <tr>
+          <td>4 tranches d'âge</td>
+          <td>Gestion multi-utilisateurs</td>
+        </tr>
+        <tr>
+          <td>Questionnaire flash</td>
+          <td>Facturation automatique CPAM</td>
+        </tr>
+      </table>
+    </section>
+    
+    <div class="page-break"></div>
+    
+    <!-- SECTION 2 -->
+    <section id="objectifs">
+      <h1>2. Objectifs et enjeux</h1>
+      
+      <h2>2.1 Objectifs principaux</h2>
+      
+      <h3>Objectif 1 : Réduction du temps de consultation</h3>
+      <ul>
+        <li><strong>Cible :</strong> Bilan complet en 15 minutes maximum</li>
+        <li><strong>Structure :</strong> 3 phases chronométrées
+          <ul>
+            <li>Phase 1 (5 min) : Accueil, repérage, mesures cliniques</li>
+            <li>Phase 2 (7 min) : Priorisation, entretien motivationnel</li>
+            <li>Phase 3 (3 min) : Génération du PPP</li>
+          </ul>
+        </li>
+      </ul>
+      
+      <h3>Objectif 2 : Maintien de la qualité</h3>
+      <ul>
+        <li>Couverture de toutes les thématiques obligatoires</li>
+        <li>Respect des recommandations HAS</li>
+        <li>Personnalisation selon le profil patient</li>
+      </ul>
+      
+      <h3>Objectif 3 : Conformité réglementaire</h3>
+      <ul>
+        <li>Document PPP conforme au format officiel</li>
+        <li>Traçabilité des bilans réalisés</li>
+        <li>Respect du RGPD (pas de stockage)</li>
+      </ul>
+      
+      <h3>Objectif 4 : Facilité d'utilisation</h3>
+      <ul>
+        <li>Prise en main immédiate (&lt; 5 min de formation)</li>
+        <li>Interface intuitive adaptée à l'usage debout/comptoir</li>
+        <li>Fonctionnement sur tablette</li>
+      </ul>
+      
+      <h2>2.2 Indicateurs de succès (KPIs)</h2>
+      <table>
+        <tr>
+          <th>Indicateur</th>
+          <th>Cible</th>
+        </tr>
+        <tr>
+          <td>Durée moyenne d'un bilan</td>
+          <td>≤ 15 min</td>
+        </tr>
+        <tr>
+          <td>Taux de complétion du PPP</td>
+          <td>100%</td>
+        </tr>
+        <tr>
+          <td>Temps de formation</td>
+          <td>&lt; 5 min</td>
+        </tr>
+        <tr>
+          <td>Satisfaction utilisateur (NPS)</td>
+          <td>&gt; 8/10</td>
+        </tr>
+        <tr>
+          <td>Taux d'erreur/omission</td>
+          <td>&lt; 5%</td>
+        </tr>
+      </table>
+    </section>
+    
+    <div class="page-break"></div>
+    
+    <!-- SECTION 3 -->
+    <section id="utilisateurs">
+      <h1>3. Utilisateurs cibles</h1>
+      
+      <h2>3.1 Utilisateur principal : Le pharmacien d'officine</h2>
+      
+      <h3>Profil type</h3>
+      <ul>
+        <li>Pharmacien titulaire ou adjoint</li>
+        <li>Âge : 30-60 ans</li>
+        <li>Familiarité variable avec les outils numériques</li>
+        <li>Travaille debout, souvent interrompu</li>
+        <li>Utilise une tablette ou un ordinateur au comptoir</li>
+      </ul>
+      
+      <h3>Besoins</h3>
+      <ul>
+        <li>Interface rapide et intuitive</li>
+        <li>Guidage pas à pas</li>
+        <li>Aide-mémoire intégrés (phrases types, scores)</li>
+        <li>Génération automatique des documents</li>
+      </ul>
+      
+      <h3>Contraintes</h3>
+      <ul>
+        <li>Temps limité entre deux patients</li>
+        <li>Environnement bruyant</li>
+        <li>Pas de double saisie</li>
+        <li>Doit pouvoir interrompre et reprendre</li>
+      </ul>
+      
+      <h2>3.2 Utilisateurs secondaires</h2>
+      <table>
+        <tr>
+          <th>Utilisateur</th>
+          <th>Usage</th>
+        </tr>
+        <tr>
+          <td>Infirmier(e)</td>
+          <td>Réalisation du bilan en cabinet ou à domicile</td>
+        </tr>
+        <tr>
+          <td>Médecin généraliste</td>
+          <td>Consultation dédiée prévention</td>
+        </tr>
+        <tr>
+          <td>Sage-femme</td>
+          <td>Bilan 18-25 ans (santé sexuelle)</td>
+        </tr>
+      </table>
+      
+      <h2>3.3 Bénéficiaire final : Le patient</h2>
+      <p><strong>Ne manipule pas directement l'application</strong> mais :</p>
+      <ul>
+        <li>Peut visualiser l'écran pendant la consultation</li>
+        <li>Répond au questionnaire flash (mode swipe)</li>
+        <li>Reçoit le PPP imprimé ou par email</li>
+        <li>Scanne le QR code pour accéder aux ressources</li>
+      </ul>
+    </section>
+    
+    <div class="page-break"></div>
+    
+    <!-- SECTION 4 -->
+    <section id="fonctionnel">
+      <h1>4. Description fonctionnelle</h1>
+      
+      <h2>4.1 Vue d'ensemble</h2>
+      <div class="diagram">
+┌─────────────────────────────────────────────────────────────────┐
+│                    ARCHITECTURE FONCTIONNELLE                   │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│  ┌─────────┐    ┌─────────┐    ┌─────────┐    ┌─────────┐      │
+│  │ ACCUEIL │───▶│ PATIENT │───▶│ QUESTION│───▶│ CONSULT │      │
+│  │         │    │  INFO   │    │  NAIRE  │    │  ATION  │      │
+│  └─────────┘    └─────────┘    └─────────┘    └────┬────┘      │
+│       │                             │               │           │
+│       │         Mode rapide         │               ▼           │
+│       └─────────────────────────────┘         ┌─────────┐      │
+│                                               │   PPP   │      │
+│                                               │  FINAL  │      │
+│                                               └─────────┘      │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+      </div>
+      
+      <h2>4.2 Liste des fonctionnalités</h2>
+      
+      <h3>F1 - Sélection de la tranche d'âge</h3>
+      <table>
+        <tr><th>ID</th><th>Description</th></tr>
+        <tr><td>F1.1</td><td>Affichage des 4 tranches d'âge sous forme de boutons</td></tr>
+        <tr><td>F1.2</td><td>Code couleur distinct par tranche</td></tr>
+        <tr><td>F1.3</td><td>Affichage du rappel "15 minutes"</td></tr>
+      </table>
+      
+      <h3>F2 - Saisie des informations patient</h3>
+      <table>
+        <tr><th>ID</th><th>Description</th></tr>
+        <tr><td>F2.1</td><td>Formulaire d'identité (nom, prénom, date naissance, sexe)</td></tr>
+        <tr><td>F2.2</td><td>Calcul automatique de l'âge</td></tr>
+        <tr><td>F2.3</td><td>Validation âge vs tranche sélectionnée</td></tr>
+        <tr><td>F2.4</td><td>Coordonnées patient (adresse, téléphone, email)</td></tr>
+        <tr><td>F2.5</td><td>Informations médecin traitant</td></tr>
+        <tr><td>F2.6</td><td>Numéro de sécurité sociale (optionnel)</td></tr>
+        <tr><td>F2.7</td><td>Validation des champs obligatoires</td></tr>
+      </table>
+      
+      <h3>F3 - Questionnaire Flash</h3>
+      <table>
+        <tr><th>ID</th><th>Description</th></tr>
+        <tr><td>F3.1</td><td>Affichage question par question (mode swipe)</td></tr>
+        <tr><td>F3.2</td><td>3 options de réponse : Oui / Non / Ne sait pas</td></tr>
+        <tr><td>F3.3</td><td>Barre de progression</td></tr>
+        <tr><td>F3.4</td><td>Questions filtrées selon l'âge</td></tr>
+        <tr><td>F3.5</td><td>Génération automatique des alertes</td></tr>
+        <tr><td>F3.6</td><td>Durée cible : 3 minutes</td></tr>
+      </table>
+      
+      <h3>F4 - Écran de consultation principal</h3>
+      <table>
+        <tr><th>ID</th><th>Description</th></tr>
+        <tr><td>F4.1</td><td>Timer 15 minutes avec alertes visuelles (7 min, 12 min)</td></tr>
+        <tr><td>F4.2</td><td>Indicateur de phase (1, 2 ou 3)</td></tr>
+        <tr><td>F4.3</td><td>Navigation entre les 3 phases</td></tr>
+        <tr><td>F4.4</td><td>Affichage du nom du patient dans le header</td></tr>
+        <tr><td>F4.5</td><td>Bouton "Terminer" accessible à tout moment</td></tr>
+      </table>
+      
+      <h3>F5 - Phase 1 : Mesures cliniques</h3>
+      <table>
+        <tr><th>ID</th><th>Description</th></tr>
+        <tr><td>F5.1</td><td>Liste des tests à réaliser (obligatoires + conditionnels)</td></tr>
+        <tr><td>F5.2</td><td>Case à cocher "Test réalisé"</td></tr>
+        <tr><td>F5.3</td><td>Champs de saisie PA (systolique/diastolique)</td></tr>
+        <tr><td>F5.4</td><td>Champs de saisie Poids/Taille</td></tr>
+        <tr><td>F5.5</td><td>Calcul automatique de l'IMC</td></tr>
+        <tr><td>F5.6</td><td>Alertes visuelles si valeurs anormales</td></tr>
+        <tr><td>F5.7</td><td>Badge "Obligatoire" sur les tests requis</td></tr>
+      </table>
+      
+      <h3>F6 - Phase 2 : Priorisation et motivation</h3>
+      <table>
+        <tr><th>ID</th><th>Description</th></tr>
+        <tr><td>F6.1</td><td>Affichage de la liste des alertes identifiées</td></tr>
+        <tr><td>F6.2</td><td>Sélection de 1 à 2 priorités (clic sur alerte)</td></tr>
+        <tr><td>F6.3</td><td>Indication visuelle des priorités sélectionnées</td></tr>
+        <tr><td>F6.4</td><td>Échelle de motivation 0-10 (slider)</td></tr>
+        <tr><td>F6.5</td><td>Champ texte "Freins identifiés"</td></tr>
+        <tr><td>F6.6</td><td>Affichage des ressources selon priorités</td></tr>
+      </table>
+      
+      <h3>F7 - Phase 3 : Génération du PPP</h3>
+      <table>
+        <tr><th>ID</th><th>Description</th></tr>
+        <tr><td>F7.1</td><td>Champ "Objectif prioritaire n°1" (pré-rempli)</td></tr>
+        <tr><td>F7.2</td><td>Champ "Objectif secondaire" (optionnel)</td></tr>
+        <tr><td>F7.3</td><td>3 champs d'actions avec "Quand ?" et "Comment ?"</td></tr>
+        <tr><td>F7.4</td><td>Champ "Points de suivi"</td></tr>
+        <tr><td>F7.5</td><td>Bouton "Générer le document final"</td></tr>
+      </table>
+      
+      <h3>F8 - Document PPP final</h3>
+      <table>
+        <tr><th>ID</th><th>Description</th></tr>
+        <tr><td>F8.1</td><td>En-tête officiel (République Française, Ministère)</td></tr>
+        <tr><td>F8.2</td><td>Section 1 : Informations bénéficiaire</td></tr>
+        <tr><td>F8.3</td><td>Section 2 : Mesures cliniques réalisées</td></tr>
+        <tr><td>F8.4</td><td>Section 3 : Objectifs de santé</td></tr>
+        <tr><td>F8.5</td><td>Section 4 : Actions concrètes</td></tr>
+        <tr><td>F8.6</td><td>Section 5 : Ressources pour aider</td></tr>
+        <tr><td>F8.7</td><td>Section 6 : Points de suivi / Dépistages</td></tr>
+        <tr><td>F8.8</td><td>Section 7 : Signatures + Transmission MT</td></tr>
+        <tr><td>F8.9</td><td>Pied de page officiel (code acte, date, mentions)</td></tr>
+        <tr><td>F8.10</td><td>QR code unique</td></tr>
+        <tr><td>F8.11</td><td>Bouton "Imprimer / PDF"</td></tr>
+        <tr><td>F8.12</td><td>Bouton "Envoyer au médecin traitant"</td></tr>
+      </table>
+    </section>
+    
+    <div class="page-break"></div>
+    
+    <!-- SECTION 5 -->
+    <section id="parcours">
+      <h1>5. Parcours utilisateur détaillé</h1>
+      
+      <h2>5.1 Parcours nominal</h2>
+      <div class="diagram">
+ÉTAPE 1 : ACCUEIL                                               [5s]
+─────────────────────────────────────────────────────────────────────
+• Le pharmacien ouvre l'application
+• Sélectionne la tranche d'âge du patient
+                              │
+                              ▼
+ÉTAPE 2 : SAISIE INFORMATIONS PATIENT                          [60s]
+─────────────────────────────────────────────────────────────────────
+• Saisit nom, prénom, date de naissance, sexe
+• (Optionnel) Coordonnées et médecin traitant
+• Clique "Continuer"
+                              │
+                              ▼
+ÉTAPE 3 : CHOIX DU MODE                                         [5s]
+─────────────────────────────────────────────────────────────────────
+• Sélectionne "Oui, c'est complété" ou "Questionnaire Flash"
+                              │
+                              ▼
+ÉTAPE 4 : CONSULTATION - PHASE 1                              [5 min]
+─────────────────────────────────────────────────────────────────────
+• Démarre le timer
+• Réalise les mesures cliniques obligatoires
+• Saisit les valeurs (PA, poids, taille)
+• Identifie les alertes
+                              │
+                              ▼
+ÉTAPE 5 : CONSULTATION - PHASE 2                              [7 min]
+─────────────────────────────────────────────────────────────────────
+• Discute des alertes avec le patient
+• Sélectionne 1-2 priorités
+• Utilise l'échelle de motivation
+• Note les freins identifiés
+                              │
+                              ▼
+ÉTAPE 6 : CONSULTATION - PHASE 3                              [3 min]
+─────────────────────────────────────────────────────────────────────
+• Vérifie/ajuste l'objectif pré-rempli
+• Définit 2-3 actions concrètes avec le patient
+• Ajoute les points de suivi
+                              │
+                              ▼
+ÉTAPE 7 : DOCUMENT PPP                                         [60s]
+─────────────────────────────────────────────────────────────────────
+• Vérifie le document généré
+• Coche le mode de transmission
+• Fait signer le patient
+• Imprime et remet le document
+      </div>
+      
+      <h2>5.2 Cas particuliers</h2>
+      
+      <div class="warning-box">
+        <h3>Cas 1 : Drapeau rouge détecté</h3>
+        <ul>
+          <li>PA mesurée ≥ 180/110 mmHg → ALERTE ROUGE</li>
+          <li>Le pharmacien interrompt le bilan</li>
+          <li>Oriente le patient vers les urgences ou SAMU</li>
+          <li>Le bilan n'est PAS facturé</li>
+        </ul>
+      </div>
+    </section>
+    
+    <div class="page-break"></div>
+    
+    <!-- SECTION 6 -->
+    <section id="technique">
+      <h1>6. Spécifications techniques</h1>
+      
+      <h2>6.1 Architecture technique recommandée</h2>
+      
+      <div class="info-box">
+        <strong>Recommandation : Progressive Web App (PWA)</strong>
+        <ul>
+          <li>Fonctionne hors-ligne (Service Worker)</li>
+          <li>Pas de backend à maintenir</li>
+          <li>Installation simple (icône sur écran d'accueil)</li>
+          <li>Mises à jour automatiques</li>
+          <li>Pas de données stockées sur serveur (RGPD friendly)</li>
+        </ul>
+      </div>
+      
+      <h2>6.2 Stack technique recommandée</h2>
+      
+      <h3>Frontend</h3>
+      <table>
+        <tr><th>Technologie</th><th>Justification</th></tr>
+        <tr><td><strong>React 18+</strong></td><td>Composants réutilisables, large communauté</td></tr>
+        <tr><td><strong>TypeScript</strong></td><td>Typage fort, moins d'erreurs</td></tr>
+        <tr><td><strong>Tailwind CSS</strong></td><td>Styling rapide, responsive natif</td></tr>
+        <tr><td><strong>Vite</strong></td><td>Build rapide, HMR</td></tr>
+      </table>
+      
+      <h3>Autres dépendances</h3>
+      <table>
+        <tr><th>Besoin</th><th>Solution</th></tr>
+        <tr><td>Gestion d'état</td><td>Zustand ou Jotai</td></tr>
+        <tr><td>Génération PDF</td><td>React-PDF ou jsPDF</td></tr>
+        <tr><td>Stockage local</td><td>IndexedDB (via Dexie.js)</td></tr>
+        <tr><td>QR Code</td><td>qrcode.react</td></tr>
+      </table>
+      
+      <h2>6.3 Compatibilité</h2>
+      <table>
+        <tr><th>Navigateur</th><th>Version minimum</th><th>Priorité</th></tr>
+        <tr><td>Chrome</td><td>90+</td><td>Haute</td></tr>
+        <tr><td>Safari (iOS)</td><td>14+</td><td>Haute</td></tr>
+        <tr><td>Firefox</td><td>88+</td><td>Moyenne</td></tr>
+        <tr><td>Edge</td><td>90+</td><td>Moyenne</td></tr>
+      </table>
+      
+      <h2>6.4 Performance</h2>
+      <table>
+        <tr><th>Métrique</th><th>Cible</th></tr>
+        <tr><td>First Contentful Paint</td><td>&lt; 1.5s</td></tr>
+        <tr><td>Time to Interactive</td><td>&lt; 3s</td></tr>
+        <tr><td>Lighthouse Score</td><td>&gt; 90</td></tr>
+        <tr><td>Taille bundle JS</td><td>&lt; 200 KB (gzipped)</td></tr>
+      </table>
+    </section>
+    
+    <div class="page-break"></div>
+    
+    <!-- SECTION 7 -->
+    <section id="design">
+      <h1>7. Design et ergonomie</h1>
+      
+      <h2>7.1 Principes directeurs</h2>
+      <ol>
+        <li><strong>Efficacité</strong> : Minimum de clics pour chaque action</li>
+        <li><strong>Clarté</strong> : Information hiérarchisée, pas de surcharge</li>
+        <li><strong>Guidance</strong> : L'utilisateur sait toujours où il en est</li>
+        <li><strong>Accessibilité</strong> : Lisible, contrastes suffisants</li>
+        <li><strong>Cohérence</strong> : Mêmes patterns sur tous les écrans</li>
+      </ol>
+      
+      <h2>7.2 Couleurs par tranche d'âge</h2>
+      <table>
+        <tr><th>Tranche</th><th>Couleur</th><th>Code HEX</th></tr>
+        <tr><td>18-25 ans</td><td style="background:#10B981;color:white;">Vert émeraude</td><td>#10B981</td></tr>
+        <tr><td>45-50 ans</td><td style="background:#3B82F6;color:white;">Bleu</td><td>#3B82F6</td></tr>
+        <tr><td>60-65 ans</td><td style="background:#8B5CF6;color:white;">Violet</td><td>#8B5CF6</td></tr>
+        <tr><td>70-75 ans</td><td style="background:#F59E0B;color:white;">Ambre</td><td>#F59E0B</td></tr>
+      </table>
+      
+      <h2>7.3 Couleurs fonctionnelles</h2>
+      <table>
+        <tr><th>Usage</th><th>Couleur</th><th>Code HEX</th></tr>
+        <tr><td>Succès/Validé</td><td style="background:#22C55E;color:white;">Vert</td><td>#22C55E</td></tr>
+        <tr><td>Alerte/Attention</td><td style="background:#F97316;color:white;">Orange</td><td>#F97316</td></tr>
+        <tr><td>Erreur/Danger</td><td style="background:#EF4444;color:white;">Rouge</td><td>#EF4444</td></tr>
+        <tr><td>Information</td><td style="background:#3B82F6;color:white;">Bleu</td><td>#3B82F6</td></tr>
+        <tr><td>Neutre/Texte</td><td style="background:#374151;color:white;">Gris</td><td>#374151</td></tr>
+      </table>
+      
+      <h2>7.4 Responsive design</h2>
+      <table>
+        <tr><th>Breakpoint</th><th>Largeur</th><th>Layout</th></tr>
+        <tr><td>Mobile</td><td>&lt; 640px</td><td>1 colonne</td></tr>
+        <tr><td>Tablette portrait</td><td>640-1024px</td><td>2 colonnes</td></tr>
+        <tr style="background:#d1fae5;"><td><strong>Tablette paysage</strong></td><td><strong>1024-1280px</strong></td><td><strong>3 colonnes ✅</strong></td></tr>
+        <tr><td>Desktop</td><td>&gt; 1280px</td><td>3 colonnes (max-width)</td></tr>
+      </table>
+      <p><strong>Priorité : Tablette (1024px)</strong></p>
+    </section>
+    
+    <div class="page-break"></div>
+    
+    <!-- SECTION 8 -->
+    <section id="donnees">
+      <h1>8. Données et référentiels</h1>
+      
+      <h2>8.1 Structure des données principales</h2>
+      
+      <h3>Objet Patient</h3>
+      <pre>
+interface Patient {
+  nom: string;              // Obligatoire
+  prenom: string;           // Obligatoire
+  dateNaissance: Date;      // Obligatoire
+  sexe: 'H' | 'F' | 'A';    // Obligatoire
+  adresse?: string;
+  telephone?: string;
+  email?: string;
+  medecinTraitant?: {
+    nom: string;
+    telephone?: string;
+    email?: string;
+  };
+  numeroSecu?: string;
+}
+      </pre>
+      
+      <h3>Objet Mesures</h3>
+      <pre>
+interface Mesures {
+  paSystolique?: number;    // mmHg
+  paDiastolique?: number;   // mmHg
+  poids?: number;           // kg
+  taille?: number;          // m
+  imc?: number;             // calculé automatiquement
+  testsRealises: string[];  // ['pa', 'poids_taille', 'fagerstrom']
+}
+      </pre>
+      
+      <h2>8.2 Matrice des tests cliniques</h2>
+      <table>
+        <tr>
+          <th>Test</th>
+          <th>18-25</th>
+          <th>45-50</th>
+          <th>60-65</th>
+          <th>70-75</th>
+          <th>Condition</th>
+        </tr>
+        <tr>
+          <td>Pression artérielle</td>
+          <td>✅</td><td>✅</td><td>✅</td><td>✅</td>
+          <td>Obligatoire</td>
+        </tr>
+        <tr>
+          <td>Poids/Taille/IMC</td>
+          <td>✅</td><td>✅</td><td>✅</td><td>✅</td>
+          <td>Obligatoire</td>
+        </tr>
+        <tr>
+          <td>Fagerström</td>
+          <td>🔶</td><td>🔶</td><td>🔶</td><td>🔶</td>
+          <td>Si fumeur</td>
+        </tr>
+        <tr>
+          <td>Test 3 mots</td>
+          <td>-</td><td>-</td><td>-</td><td>✅</td>
+          <td>Obligatoire 70+</td>
+        </tr>
+        <tr>
+          <td>5 levers chaise</td>
+          <td>-</td><td>-</td><td>🔶</td><td>🔶</td>
+          <td>Si chute/mobilité</td>
+        </tr>
+        <tr>
+          <td>Voix chuchotée</td>
+          <td>-</td><td>-</td><td>🔶</td><td>🔶</td>
+          <td>Si pb audition</td>
+        </tr>
+        <tr>
+          <td>Grille Amsler</td>
+          <td>-</td><td>-</td><td>🔶</td><td>🔶</td>
+          <td>Si pb vue</td>
+        </tr>
+      </table>
+      <p>✅ = Obligatoire | 🔶 = Conditionnel | - = Non applicable</p>
+      
+      <h2>8.3 Seuils d'alerte</h2>
+      <table>
+        <tr><th>Mesure</th><th>Seuil alerte</th><th>Seuil critique</th></tr>
+        <tr><td>PA systolique</td><td>≥ 140 mmHg</td><td style="background:#fee2e2;">≥ 180 mmHg</td></tr>
+        <tr><td>PA diastolique</td><td>≥ 90 mmHg</td><td style="background:#fee2e2;">≥ 110 mmHg</td></tr>
+        <tr><td>IMC (surpoids)</td><td>≥ 25</td><td style="background:#fee2e2;">≥ 30 (obésité)</td></tr>
+        <tr><td>IMC (maigreur)</td><td>&lt; 18.5</td><td style="background:#fee2e2;">&lt; 16 (dénutrition)</td></tr>
+      </table>
+    </section>
+    
+    <div class="page-break"></div>
+    
+    <!-- SECTION 9 -->
+    <section id="securite">
+      <h1>9. Contraintes réglementaires et sécurité</h1>
+      
+      <h2>9.1 Conformité RGPD</h2>
+      
+      <h3>Principes appliqués</h3>
+      <table>
+        <tr><th>Principe</th><th>Application</th></tr>
+        <tr><td><strong>Minimisation</strong></td><td>Seules les données nécessaires sont collectées</td></tr>
+        <tr><td><strong>Limitation durée</strong></td><td>Pas de stockage persistant des données patient</td></tr>
+        <tr><td><strong>Consentement</strong></td><td>Information claire, signature du patient</td></tr>
+        <tr><td><strong>Droit à l'oubli</strong></td><td>Bouton "Nouveau bilan" efface les données</td></tr>
+      </table>
+      
+      <h3>Données NON collectées</h3>
+      <ul>
+        <li>❌ Historique des bilans sur serveur</li>
+        <li>❌ Données de santé sur serveur</li>
+        <li>❌ Cookies de tracking</li>
+        <li>❌ Analytics nominatives</li>
+      </ul>
+      
+      <h2>9.2 Sécurité</h2>
+      <table>
+        <tr><th>Mesure</th><th>Détail</th></tr>
+        <tr><td>HTTPS obligatoire</td><td>Certificat SSL/TLS</td></tr>
+        <tr><td>Pas de backend</td><td>Pas de surface d'attaque serveur</td></tr>
+        <tr><td>Pas de base de données</td><td>Pas de risque de fuite</td></tr>
+        <tr><td>Code source auditable</td><td>Open source possible</td></tr>
+      </table>
+      
+      <h2>9.3 Conformité au dispositif officiel</h2>
+      
+      <h3>Éléments obligatoires du PPP</h3>
+      <table>
+        <tr><th>Élément</th><th>Présent</th></tr>
+        <tr><td>Identité du bénéficiaire</td><td>✅</td></tr>
+        <tr><td>Date du bilan</td><td>✅</td></tr>
+        <tr><td>Professionnel réalisateur</td><td>✅</td></tr>
+        <tr><td>Mesures cliniques</td><td>✅</td></tr>
+        <tr><td>Objectifs définis</td><td>✅</td></tr>
+        <tr><td>Actions concrètes</td><td>✅</td></tr>
+        <tr><td>Ressources</td><td>✅</td></tr>
+        <tr><td>Signature patient</td><td>✅</td></tr>
+        <tr><td>Signature professionnel</td><td>✅</td></tr>
+        <tr><td>Transmission médecin traitant</td><td>✅</td></tr>
+      </table>
+      
+      <h2>9.4 Accessibilité (RGAA)</h2>
+      <table>
+        <tr><th>Critère</th><th>Niveau visé</th></tr>
+        <tr><td>Contraste texte/fond</td><td>AA (4.5:1 minimum)</td></tr>
+        <tr><td>Navigation clavier</td><td>Complète</td></tr>
+        <tr><td>Labels des champs</td><td>Explicites</td></tr>
+        <tr><td>Messages d'erreur</td><td>Clairs et localisés</td></tr>
+        <tr><td>Taille texte</td><td>Agrandissable (zoom)</td></tr>
+      </table>
+    </section>
+    
+    <div class="page-break"></div>
+    
+    <!-- SECTION 10 -->
+    <section id="livrables">
+      <h1>10. Livrables attendus</h1>
+      
+      <h2>10.1 Livrables de développement</h2>
+      <table>
+        <tr><th>#</th><th>Livrable</th><th>Format</th><th>Description</th></tr>
+        <tr><td>L1</td><td>Code source</td><td>Git repository</td><td>Code complet, commenté, testé</td></tr>
+        <tr><td>L2</td><td>Application déployée</td><td>URL</td><td>Version de production</td></tr>
+        <tr><td>L3</td><td>PWA installable</td><td>Manifest + SW</td><td>Icône, splash screen</td></tr>
+        <tr><td>L4</td><td>Documentation technique</td><td>Markdown/PDF</td><td>Architecture, installation</td></tr>
+        <tr><td>L5</td><td>Guide utilisateur</td><td>PDF</td><td>Manuel d'utilisation</td></tr>
+      </table>
+      
+      <h2>10.2 Livrables de design</h2>
+      <table>
+        <tr><th>#</th><th>Livrable</th><th>Format</th><th>Description</th></tr>
+        <tr><td>D1</td><td>Maquettes UI</td><td>Figma/XD</td><td>Tous les écrans</td></tr>
+        <tr><td>D2</td><td>Charte graphique</td><td>PDF</td><td>Couleurs, typo, composants</td></tr>
+        <tr><td>D3</td><td>Assets graphiques</td><td>SVG/PNG</td><td>Icônes, illustrations</td></tr>
+      </table>
+      
+      <h2>10.3 Critères d'acceptation</h2>
+      
+      <h3>Fonctionnels</h3>
+      <ul>
+        <li>☐ Toutes les fonctionnalités F1-F8 implémentées</li>
+        <li>☐ Parcours utilisateur complet sans erreur</li>
+        <li>☐ PPP généré conforme au format officiel</li>
+        <li>☐ Mode hors-ligne fonctionnel</li>
+      </ul>
+      
+      <h3>Techniques</h3>
+      <ul>
+        <li>☐ Lighthouse score > 90</li>
+        <li>☐ Temps de chargement < 3s</li>
+        <li>☐ Compatible Chrome, Safari, Firefox</li>
+        <li>☐ Responsive tablette vérifié</li>
+      </ul>
+      
+      <h3>Qualité</h3>
+      <ul>
+        <li>☐ Aucun bug bloquant</li>
+        <li>☐ Tests automatisés > 80% couverture</li>
+        <li>☐ Code review validée</li>
+        <li>☐ Documentation à jour</li>
+      </ul>
+    </section>
+    
+    <div class="page-break"></div>
+    
+    <!-- SECTION 11 -->
+    <section id="planning">
+      <h1>11. Planning et budget</h1>
+      
+      <h2>11.1 Planning prévisionnel</h2>
+      
+      <h3>Phase 1 : Conception (2 semaines)</h3>
+      <table>
+        <tr><th>Semaine</th><th>Activités</th></tr>
+        <tr><td>S1</td><td>Analyse détaillée, maquettes wireframe</td></tr>
+        <tr><td>S2</td><td>Maquettes UI finales, validation design</td></tr>
+      </table>
+      
+      <h3>Phase 2 : Développement (6 semaines)</h3>
+      <table>
+        <tr><th>Semaine</th><th>Activités</th></tr>
+        <tr><td>S3</td><td>Setup projet, composants de base</td></tr>
+        <tr><td>S4</td><td>Écrans Accueil, Patient, Choix mode</td></tr>
+        <tr><td>S5</td><td>Questionnaire Flash</td></tr>
+        <tr><td>S6</td><td>Écran Consultation (3 phases)</td></tr>
+        <tr><td>S7</td><td>Génération PPP, PDF</td></tr>
+        <tr><td>S8</td><td>Mode hors-ligne, optimisations</td></tr>
+      </table>
+      
+      <h3>Phase 3 : Tests et déploiement (2 semaines)</h3>
+      <table>
+        <tr><th>Semaine</th><th>Activités</th></tr>
+        <tr><td>S9</td><td>Tests utilisateurs, corrections</td></tr>
+        <tr><td>S10</td><td>Déploiement production, documentation</td></tr>
+      </table>
+      
+      <div class="info-box">
+        <strong>Durée totale estimée : 10 semaines</strong>
+      </div>
+      
+      <h2>11.2 Estimation budgétaire</h2>
+      
+      <h3>Option A : Développeur freelance</h3>
+      <table>
+        <tr><th>Poste</th><th>Jours</th><th>TJM</th><th>Total</th></tr>
+        <tr><td>Design UI/UX</td><td>5</td><td>400€</td><td>2 000€</td></tr>
+        <tr><td>Développement</td><td>30</td><td>450€</td><td>13 500€</td></tr>
+        <tr><td>Tests & déploiement</td><td>5</td><td>400€</td><td>2 000€</td></tr>
+        <tr style="background:#d1fae5;"><td><strong>TOTAL</strong></td><td><strong>40</strong></td><td></td><td><strong>17 500€</strong></td></tr>
+      </table>
+      
+      <h3>Option B : Agence web</h3>
+      <table>
+        <tr><th>Poste</th><th>Estimation</th></tr>
+        <tr><td>Forfait projet complet</td><td>25 000€ - 35 000€</td></tr>
+        <tr><td>Maintenance annuelle</td><td>3 000€ - 5 000€</td></tr>
+      </table>
+      
+      <h3>Option C : Développement IA assisté</h3>
+      <table>
+        <tr><th>Poste</th><th>Estimation</th></tr>
+        <tr><td>Outils IA (Claude, Cursor, etc.)</td><td>100€ - 500€</td></tr>
+        <tr><td>Temps personnel</td><td>Variable</td></tr>
+        <tr><td>Hébergement (Vercel, Netlify)</td><td>Gratuit - 20€/mois</td></tr>
+        <tr><td>Domaine</td><td>15€/an</td></tr>
+      </table>
+      
+      <h2>11.3 Coûts récurrents</h2>
+      <table>
+        <tr><th>Poste</th><th>Coût mensuel</th></tr>
+        <tr><td>Hébergement (Vercel Pro)</td><td>20€</td></tr>
+        <tr><td>Domaine</td><td>1,5€</td></tr>
+        <tr><td>Maintenance/évolutions</td><td>À définir</td></tr>
+        <tr><td><strong>TOTAL</strong></td><td><strong>~25€/mois</strong></td></tr>
+      </table>
+    </section>
+    
+    <div class="page-break"></div>
+    
+    <!-- SECTION 12 -->
+    <section id="annexes">
+      <h1>12. Annexes</h1>
+      
+      <h2>Annexe A : Glossaire</h2>
+      <table>
+        <tr><th>Terme</th><th>Définition</th></tr>
+        <tr><td><strong>PPP</strong></td><td>Plan Personnalisé de Prévention</td></tr>
+        <tr><td><strong>ICOPE</strong></td><td>Programme OMS d'évaluation de la fragilité</td></tr>
+        <tr><td><strong>HAS</strong></td><td>Haute Autorité de Santé</td></tr>
+        <tr><td><strong>RDP</strong></td><td>Code acte pour le bilan prévention</td></tr>
+        <tr><td><strong>MSSanté</strong></td><td>Messagerie Sécurisée de Santé</td></tr>
+        <tr><td><strong>DMP</strong></td><td>Dossier Médical Partagé</td></tr>
+        <tr><td><strong>PWA</strong></td><td>Progressive Web App</td></tr>
+        <tr><td><strong>IMC</strong></td><td>Indice de Masse Corporelle</td></tr>
+      </table>
+      
+      <h2>Annexe B : Contacts utiles</h2>
+      <table>
+        <tr><th>Ressource</th><th>Contact</th></tr>
+        <tr><td>Tabac Info Service</td><td>3989</td></tr>
+        <tr><td>Alcool Info Service</td><td>0 980 980 930</td></tr>
+        <tr><td>Fil Santé Jeunes</td><td>0 800 235 236</td></tr>
+        <tr><td>Numéro prévention suicide</td><td>3114</td></tr>
+        <tr><td>SOS Amitié</td><td>09 72 39 40 50</td></tr>
+      </table>
+      
+      <h2>Annexe C : Références documentaires</h2>
+      <ul>
+        <li>Guide "Mon Bilan Prévention" - Ministère de la Santé</li>
+        <li>Fiches thématiques synthétiques - Assurance Maladie</li>
+        <li>Autoquestionnaires officiels - ameli.fr</li>
+        <li>Recommandations entretien motivationnel - HAS</li>
+      </ul>
+      
+      <h2>Annexe D : Prototype fourni</h2>
+      <p>Un prototype HTML fonctionnel est fourni avec ce cahier des charges : <code>bilan-prevention-v2.html</code></p>
+      <p>Ce prototype inclut :</p>
+      <ul>
+        <li>Tous les écrans décrits dans ce document</li>
+        <li>Le questionnaire flash fonctionnel</li>
+        <li>La génération du PPP au format officiel</li>
+        <li>L'impression optimisée</li>
+      </ul>
+    </section>
+    
+    <div class="page-break"></div>
+    
+    <!-- VALIDATION -->
+    <section>
+      <h1>Validation du cahier des charges</h1>
+      
+      <div class="signatures">
+        <div class="signature-box">
+          <p><strong>Commanditaire</strong></p>
+          <p>Nom : _______________________</p>
+          <p>Date : _______________________</p>
+          <div class="signature-line"></div>
+          <p>Signature</p>
+        </div>
+        <div class="signature-box">
+          <p><strong>Chef de projet / Développeur</strong></p>
+          <p>Nom : _______________________</p>
+          <p>Date : _______________________</p>
+          <div class="signature-line"></div>
+          <p>Signature</p>
+        </div>
+      </div>
+      
+      <div style="margin-top: 60px; text-align: center; color: #6b7280; font-size: 12px;">
+        <p>Document généré le 1er février 2025</p>
+        <p><em>Ce cahier des charges est un document de référence. Toute modification doit faire l'objet d'un avenant validé par les parties prenantes.</em></p>
+      </div>
+    </section>
+    
+  </div>
+</body>
+</html>
